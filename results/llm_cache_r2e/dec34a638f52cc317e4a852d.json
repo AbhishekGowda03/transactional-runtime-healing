@@ -1,0 +1,34 @@
+{
+ "model": "gpt-6-luna",
+ "temperature": 0.7,
+ "run_id": "3",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You repair a Python program at the moment it crashes. The program is paused at the failing statement. You write a short piece of Python code that is run in the namespace of the crashed function (its local variables and the module globals are available). After your code runs, the program continues with the statement AFTER the failing one; the failing statement is not run again.\n\nRules:\n- Assign the variable(s) that the failing statement would have assigned, using exactly the names on the left side of the failing statement (for `r = a / b` assign `r`) and a sensible value.\n- Keep the code minimal. Do not print. Do not read or write files, start processes, use the network, or change global settings. Do not modify objects that are shared with the rest of the program unless that is the only way to repair the failure.\n- If you cannot repair it safely, answer with exactly RERAISE.\nAnswer with one Python code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "File: manager.py, line 105, in ensure_type\nException: TypeError: unhashable type: 'Unhashable'\n\nFailing statement:\nvalue = boolean(value, strict=False)\n\nEnclosing function:\ndef ensure_type(value, value_type, origin=None, origin_ftype=None):\n    \"\"\" return a configuration variable with casting\n    :arg value: The value to ensure correct typing of\n    :kwarg value_type: The type of the value.  This can be any of the following strings:\n        :boolean: sets the value to a True or False value\n        :bool: Same as 'boolean'\n        :integer: Sets the value to an integer or raises a ValueType error\n        :int: Same as 'integer'\n        :float: Sets the value to a float or raises a ValueType error\n        :list: Treats the value as a comma separated list.  Split the value\n            and return it as a python list.\n        :none: Sets the value to None\n        :path: Expands any environment variables and tilde's in the value.\n        :tmppath: Create a unique temporary directory inside of the directory\n            specified by value and return its path.\n        :temppath: Same as 'tmppath'\n        :tmp: Same as 'tmppath'\n        :pathlist: Treat the value as a typical PATH string.  (On POSIX, this\n            means comma separated strings.)  Split the value and then expand\n            each part for environment variables and tildes.\n        :pathspec: Treat the value as a PATH string. Expands any environment variables\n            tildes's in the value.\n        :str: Sets the value to string types.\n        :string: Same as 'str'\n    \"\"\"\n\n    errmsg = ''\n    basedir = None\n    if origin and os.path.isabs(origin) and os.path.exists(to_bytes(origin)):\n        basedir = origin\n\n    if value_type:\n        value_type = value_type.lower()\n\n    if value is not None:\n        if value_type in ('boolean', 'bool'):\n            value = boolean(value, strict=False)\n\n        elif value_type in ('integer', 'int'):\n            if not isinstance(value, int):\n                try:\n                    if (decimal_value := decimal.Decimal(value)) == (int_part := int(decimal_value)):\n                        value = int_part\n                    else:\n                        errmsg = 'int'\n                except decimal.DecimalException:\n                    errmsg = 'int'\n\n        elif value_type == 'float':\n            if not isinstance(value, float):\n                value = float(value)\n\n        elif value_type == 'list':\n            if isinstance(value, string_types):\n                value = [unquote(x.strip()) for x in value.split(',')]\n            elif not isinstance(value, Sequence):\n                errmsg = 'list'\n\n        elif value_type == 'none':\n            if value == \"None\":\n\nLocal variables at the crash:\n  value = <units.config.test_manager.Unhashable object at 0x\u2026>  # Unhashable\n  value_type = 'bool'  # str\n  origin = None  # NoneType\n  origin_ftype = None  # NoneType\n  errmsg = ''  # str\n  basedir = None  # NoneType\n\nTraceback (last frames):\nTraceback (most recent call last):\n  File \"manager.py\", line 105, in ensure_type\n    value = boolean(value, strict=False)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"convert_bool.py\", line 25, in boolean\n    elif normalized_value in BOOLEANS_FALSE or not strict:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unhashable type: 'Unhashable'\n"
+  }
+ ],
+ "reply": "```python\nvalue = False\n```",
+ "usage": {
+  "prompt_tokens": 977,
+  "completion_tokens": 83,
+  "total_tokens": 1060,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 66,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ },
+ "seconds": 1.85,
+ "created": "2026-11-30T05:26:20"
+}

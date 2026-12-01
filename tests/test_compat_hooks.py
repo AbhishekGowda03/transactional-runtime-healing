@@ -179,3 +179,61 @@ def test_popen_event_has_executable_cwd_and_the_command_as_run(tmp_path):
     assert out == ("[('subprocess.Popen', ('true', ['true'], '/tmp', None)), "
                    "('subprocess.Popen', ('/bin/sh', ['/bin/sh', '-c', 'true'], '/tmp', None)), "
                    "('subprocess.Popen', ('true', ['true'], '/tmp', None))]")
+
+
+def test_io_fileio_used_directly_is_reported_and_isinstance_still_works(tmp_path):
+    out = run("""
+        import io, _io
+        from transactional_runtime_healing import protocol as P
+        P.install_hook()
+        P.begin_watch(record_only=True)
+        f = io.FileIO("raw.txt", "w"); f.write(b"x"); f.close()
+        g = io.FileIO(1, "w", closefd=False)            # a descriptor is not an open() of a path
+        effects, fs = P.end_watch()
+        real = open("raw.txt", "rb").raw
+        print(sorted(set(e.split(":")[0] for e in fs)), isinstance(real, io.FileIO),
+              isinstance(real, _io.FileIO), issubclass(type(real), io.FileIO), io.FileIO is _io.FileIO)
+    """, tmp_path)
+    assert out == "['open-write'] True True True True"
+
+
+def test_raw_socket_connect_is_blocked_and_python_sockets_still_work(tmp_path):
+    out = run("""
+        import socket, _socket
+        from transactional_runtime_healing import protocol as P
+        P.install_hook()
+        srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(5); srv.setblocking(False)
+        port = srv.getsockname()[1]
+        P.begin_watch()
+        r = []
+        try:
+            _socket.socket().connect(("127.0.0.1", port))
+        except P.ExternalEffectBlocked:
+            r.append("raw blocked")
+        try:
+            socket.socket().connect(("127.0.0.1", port))
+        except P.ExternalEffectBlocked:
+            r.append("python blocked")
+        P.end_watch()
+        try:
+            srv.accept(); got = "connected"
+        except BlockingIOError:
+            got = "none"
+        c = socket.create_connection(("127.0.0.1", port)); c.close()     # outside a watch: works
+        print(r, got, isinstance(srv, _socket.socket), isinstance(srv, socket.socket))
+    """, tmp_path)
+    assert out == "['raw blocked', 'python blocked'] none True True"
+
+
+def test_a_reference_to_the_original_types_taken_earlier_is_rebound(tmp_path):
+    (tmp_path / "early.py").write_text("from io import FileIO\nimport _socket\nSock = _socket.socket\n")
+    out = run("""
+        import sys
+        sys.path.insert(0, ".")
+        import early
+        from transactional_runtime_healing import protocol as P
+        P.install_hook()
+        import io, _socket
+        print(early.FileIO is io.FileIO, early.Sock is _socket.socket)
+    """, tmp_path)
+    assert out == "True True"

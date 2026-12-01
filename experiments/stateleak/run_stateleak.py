@@ -96,6 +96,7 @@ def dir_hash(d):
 
 PRE_INSTRUMENT = False
 PYTHON_IMAGE = None                    # set by --python-image: run the programs under that image's Python
+PYTHON_BIN = "/testbed/.venv/bin/python"   # the interpreter inside that image (--python-bin)
 PRE_CACHE = None                       # where pre-instrumented programs go (Python before 3.9)
 
 
@@ -114,7 +115,7 @@ def python_command(workdir):
         if name != "TXH_PRE_CACHE":
             cmd += ["-e", name]
     # timeout inside the container: killing the docker client alone would leave a hung program running
-    cmd += [PYTHON_IMAGE, "timeout", "-s", "KILL", "55", "/testbed/.venv/bin/python"]
+    cmd += [PYTHON_IMAGE, "timeout", "-s", "KILL", "55", PYTHON_BIN]
     return cmd, {}
 
 
@@ -227,20 +228,24 @@ def main():
     ap.add_argument("--only", help="run only cases whose id contains this text")
     ap.add_argument("--allow-no-attempt", action="store_true",
                     help="do not stop when most cases of a setting had no repair attempt at all")
+    ap.add_argument("--python-bin", default="/testbed/.venv/bin/python",
+                    help="the interpreter inside --python-image (default: a task image's virtual "
+                         "environment; use `python` with a plain image such as python:3.12-slim)")
     ap.add_argument("--python-image", help="run the programs under the Python of this Docker image "
                     "(a task image such as namanjain12/numpy_final:<commit>, interpreter "
                     "/testbed/.venv/bin/python); with Python before 3.9 the programs are "
                     "pre-instrumented here first; use this for the Python 3.7 tier")
     ns = ap.parse_args()
-    global PYTHON_IMAGE, PRE_CACHE, PRE_INSTRUMENT
+    global PYTHON_IMAGE, PYTHON_BIN, PRE_CACHE, PRE_INSTRUMENT
     if ns.python_image:
         PYTHON_IMAGE = ns.python_image
+        PYTHON_BIN = ns.python_bin
         PRE_CACHE = tempfile.mkdtemp(prefix="txh-pre-")
         sys.path.insert(0, os.path.join(ROOT, "experiments", "healbench"))
         import preinstrument_image
-        PRE_INSTRUMENT = preinstrument_image.python_of(PYTHON_IMAGE) < (3, 9)
+        PRE_INSTRUMENT = preinstrument_image.python_of(PYTHON_IMAGE, PYTHON_BIN) < (3, 9)
         print(f"programs run under the Python of {PYTHON_IMAGE}: "
-              f"{'%d.%d' % preinstrument_image.python_of(PYTHON_IMAGE)}"
+              f"{'%d.%d' % preinstrument_image.python_of(PYTHON_IMAGE, PYTHON_BIN)}"
               f"{' (pre-instrumented on the host)' if PRE_INSTRUMENT else ''}")
     cases = [c for c in CASES if not ns.only or ns.only in c["id"]]
     help_text = supported_flags()

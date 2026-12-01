@@ -72,13 +72,15 @@ def tier_of(py):
     """Results are kept apart by the repository's Python: 3.7 uses wrapper-based detection."""
     if not py:
         return "unknown"
+    if py < (3, 7):
+        return "py36"                                  # no support (HealBench SWE-bench part: sklearn, astropy)
     return "py37" if py < (3, 8) else "py38" if py < (3, 9) else "py39+"
 
 
 def scan_one(row, a):
     commit = row["commit_hash"]
     rec = dict(commit=commit[:12], repo=row["repo_name"], time=time.strftime("%Y-%m-%d %H:%M:%S"))
-    rec["python"] = python_version(row["docker_image"])
+    rec["python"] = tuple(row["python"]) if row.get("swe") else python_version(row["docker_image"])
     rec["tier"] = tier_of(rec["python"])
     try:
         text, code, _, _, secs = R.run_container(row, "off", a, None)
@@ -86,7 +88,7 @@ def scan_one(row, a):
         rec.update(usable=False, status="CRASH", detail=repr(e)[:200])
         return rec
     outcome, counts, bad = R.judge(row, text, code)
-    pairs = sites_with_code(text)
+    pairs = sites_with_code(text, row.get("workdir", "/testbed"))
     rec.update(status=outcome, counts=counts, seconds=secs,
                failing={k: v[1] for k, v in list(bad.items())[:8]},
                sites=[s for s, _ in pairs], code=[c for _, c in pairs][:8],
@@ -94,7 +96,9 @@ def scan_one(row, a):
     non_raise = [c for _, c in pairs if not re.match(r"raise\b", c)]
     rec["raise_only"] = bool(pairs) and not non_raise
     rec["usable"] = bool(bad) and bool(pairs) and bool(non_raise)
-    if rec["usable"] and rec["python"] and rec["python"] < (3, 9) and not getattr(a, "allow_old", False):
+    if rec["usable"] and rec["python"] and rec["python"] < (3, 7):
+        rec["usable"], rec["old_python"] = False, True     # nothing below 3.7 is supported
+    elif rec["usable"] and rec["python"] and rec["python"] < (3, 9) and not getattr(a, "allow_old", False):
         rec["usable"], rec["old_python"] = False, True     # the instrumenter needs ast.unparse (3.9)
     if outcome == "ERROR":
         rec["detail"] = text.strip()[-200:].replace("\n", " | ")

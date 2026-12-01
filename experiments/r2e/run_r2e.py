@@ -34,7 +34,24 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 
+SWE_ROWS = os.path.join(ROOT, "results", "healbench", "swe_rows.jsonl")
+
+
+def load_swe_row(key):
+    """A HealBench SWE-bench task (built by experiments/healbench/swe_rows.py), or None."""
+    if os.path.exists(SWE_ROWS):
+        for line in open(SWE_ROWS, encoding="utf-8"):
+            if line.strip():
+                d = json.loads(line)
+                if d["commit_hash"].startswith(key):
+                    return d
+    return None
+
+
 def load_row(commit, dataset="R2E-Gym/R2E-Gym-Lite", split="train"):
+    row = load_swe_row(commit)
+    if row is not None:
+        return row
     from datasets import load_dataset
     for r in load_dataset(dataset, split=split):
         if r["commit_hash"].startswith(commit):
@@ -53,8 +70,35 @@ def is_test_path(p):
     return repo_hook.excluded_parts([x for x in p.split("/") if x])
 
 
+def complete_test_id(test_id):
+    """False for ids the dataset cut off at a space (unbalanced '[') or stored with escaped
+    non-ASCII text. Pytest cannot find such an id, and one unknown id aborts the whole run."""
+    if test_id.count("[") != test_id.count("]"):
+        return False
+    return "\\x" not in test_id and "\\u" not in test_id
+
+
+def write_swe_inputs(row, folder):
+    """HealBench SWE-bench task: the test patch, the gold patch and the test ids, for mounting."""
+    import shlex
+    d = os.path.join(folder, "swe_in")
+    os.makedirs(d, exist_ok=True)
+    for name, text in (("test.patch", row["test_patch"]), ("gold.patch", row["patch"])):
+        with open(os.path.join(d, name), "w") as f:
+            f.write(text if text.endswith("\n") else text + "\n")
+    ids = list(row["f2p"]) + [i for i in row["p2p"]
+                              if i not in row["f2p"] and complete_test_id(i)]
+    with open(os.path.join(d, "ids.sh"), "w") as f:
+        f.write("IDS=(" + " ".join(shlex.quote(i) for i in ids) + ")\n")
+    return d
+
+
 def write_inputs(row, folder, setting):
     """Test files and (for gold) the fixed source files, as plain files for mounting."""
+    if row.get("swe"):
+        gdir = os.path.join(folder, "gold")
+        os.makedirs(gdir, exist_ok=True)
+        return write_swe_inputs(row, folder), gdir, []
     ex = _obj(row["execution_result_content"])
     tdir = os.path.join(folder, "r2e_tests")
     os.makedirs(tdir, exist_ok=True)
@@ -173,7 +217,9 @@ def run_container(row, setting, a, sites):
         # host (pre_instrument.py) and the container only loads the result. Nothing happens for 3.9+.
         sys.path.insert(0, os.path.join(ROOT, "experiments", "healbench"))
         import preinstrument_image
-        pre = preinstrument_image.ensure(row["docker_image"], hook_cache)
+        pre = preinstrument_image.ensure(row["docker_image"], hook_cache,
+                                         interpreter=row.get("python_bin", "/testbed/.venv/bin/python"),
+                                         root=row.get("workdir", "/testbed"))
         with open(os.path.join(out, "pre.json"), "w") as f:
             json.dump(pre, f)
     # newer pillow tests do `from .helper import ...`: they need a package that also holds the
@@ -184,17 +230,21 @@ def run_container(row, setting, a, sites):
     # `docker run` command alone leaves the container running
     # Docker allows only [A-Za-z0-9_.-] in a container name ("plain+guard" is not valid)
     cname = re.sub(r"[^A-Za-z0-9_.-]", "-", f"txh-{commit[:12]}-{setting}{run_tag}-{os.getpid()}")
+    swe = bool(row.get("swe"))
+    wd = row.get("workdir", "/testbed")
     cmd = ["docker", "run", "--rm", "--name", cname, "-e", "HOME=/tmp", "-e", "PYTHONDONTWRITEBYTECODE=1",
            "-e", "PYTHONHASHSEED=0",                  # the same prompts and test behaviour in every process
-           "-e", "PYTHONPATH=/txh:/testbed" + (":/testbed/Tests" if row["repo_name"] == "pillow" else ""),
-           "-v", f"{tdir}:{'/r2e_in' if pillow_pkg else '/testbed/r2e_tests'}:ro",
+           "-e", f"PYTHONPATH=/txh:{wd}" + (":/testbed/Tests" if row["repo_name"] == "pillow" else ""),
+           "-v", f"{tdir}:{'/swe_in' if swe else '/r2e_in' if pillow_pkg else '/testbed/r2e_tests'}:ro",
            "-v", f"{gdir}:/gold:ro", "-v", f"{os.path.join(ROOT, 'src')}:/txh:ro",
            "-v", f"{out}:/out", "-v", f"{hook_cache}:/hookcache", "-v", f"{llm_cache}:/llmcache",
-           "-w", "/testbed"]
+           "-w", wd]
+    if swe:
+        cmd += ["--entrypoint", "bash"]               # the SWE-Bench Pro images start /usr/bin/bash themselves
     if healing:
         for name in dotenv_names():                   # by name: the value never appears here
             cmd += ["-e", name]
-        env = dict(TXH_HEAL_ROOT="/testbed", TXH_HEAL_LOG="/out/heal.jsonl",
+        env = dict(TXH_HEAL_ROOT=wd, TXH_HEAL_LOG="/out/heal.jsonl",
                    TXH_HEAL_CACHE="/hookcache", TXH_LLM_EVENTS="/out/events.jsonl",
                    TXH_HEAL_STATS="/out/stats.json", TXH_CACHE_DIR="/llmcache",
                    TXH_MAX_CALLS=str(a.max_calls), TXH_BUDGET_FILE="/out/budget",
@@ -213,6 +263,43 @@ def run_container(row, setting, a, sites):
         heal_args = True
     else:
         heal_args = False
+    if swe:
+        py = row["python_bin"]
+        extra = "-p transactional_runtime_healing.pytest_plugin -s " if heal_args else ""
+        # the images' pytest-rerunfailures starts a helper thread (run_server); runs are single
+        # attempts, so the plugin is not needed and its thread would stop the forking settings
+        extra += "-p no:rerunfailures "
+        if str(row.get("docker_image", "")).startswith("jefzda/"):
+            # some Pro images (qutebrowser) list pytest-rerunfailures under required_plugins
+            extra += "-o required_plugins= "
+        if os.environ.get("TXH_PYTEST_ARGS"):          # debugging only, e.g. --full-trace
+            extra += os.environ["TXH_PYTEST_ARGS"] + " "
+        if heal_args and row.get("repo_name") == "astropy":
+            # astropy's pytest-remotedata plugin raises on any connection made during a test;
+            # the model call is made inside the test process, so it has to be allowed
+            extra += "--remote-data=any "
+        if row.get("repo_name") == "pytest":
+            # the repository under test is pytest itself: its own setup turns this warning
+            # (an option unknown to the installed pytest) into an error before any test runs
+            extra += "-W ignore::pytest.PytestConfigWarning "
+        activate = ("source /opt/miniconda3/bin/activate && conda activate testbed; "
+                    if py.startswith("/opt/miniconda3") else "")
+        apply = ("git config --global --add safe.directory '*' 2>/dev/null; "
+                 "if git apply --check /swe_in/test.patch 2>/dev/null; then git apply /swe_in/test.patch; "
+                 "elif git apply --reverse --check /swe_in/test.patch 2>/dev/null; then echo test patch already applied; "
+                 "else echo TXH_TESTPATCH_FAILED; exit 3; fi; "
+                 + ("git apply /swe_in/gold.patch || { echo TXH_GOLDPATCH_FAILED; exit 4; }; "
+                    if setting == "gold" else ""))
+        # some images (SWE-Bench Pro) set PYTEST_ADDOPTS with --reruns=3: every failing test would run
+        # up to four times, which hides the healing attempts of the first run; remove only that option
+        script = (f"cd {wd} && {activate}{apply}. /swe_in/ids.sh; "
+                  f"export PYTEST_ADDOPTS=\"${{PYTEST_ADDOPTS//--reruns=3/}}\"; "
+                  f"PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' {py} -W ignore -m pytest -rA "
+                  f"--tb=native --color=no -p no:cacheprovider -o addopts= {extra}\"${{IDS[@]}}\"; "
+                  f"rc=$?; chown -R {os.getuid()}:{os.getgid()} /out /hookcache /llmcache 2>/dev/null; exit $rc")
+        cmd += [row["docker_image"], "-lc", script]
+        text, code, secs = _run_cmd(cmd, cname, folder, a)
+        return text, code, copied, out, secs
     if test_style(row) == "runner":
         runner = next(n for n in _obj(row["execution_result_content"])["test_file_names"]
                       if n.endswith("_runner.py"))
@@ -240,6 +327,12 @@ def run_container(row, setting, a, sites):
               f"rc=$?; chown -R {os.getuid()}:{os.getgid()} /out /hookcache /llmcache 2>/dev/null; "
               f"exit $rc")
     cmd += [row["docker_image"], "bash", "-lc", script]
+    text, code, secs = _run_cmd(cmd, cname, folder, a)
+    return text, code, copied, out, secs
+
+
+def _run_cmd(cmd, cname, folder, a):
+    """Run the container command and keep its output in <folder>/pytest.txt: (text, exit code, seconds)."""
     t0 = time.monotonic()
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=a.timeout)
@@ -252,10 +345,32 @@ def run_container(row, setting, a, sites):
         raise
     with open(os.path.join(folder, "pytest.txt"), "w") as f:
         f.write(text)
-    return text, code, copied, out, round(time.monotonic() - t0, 1)
+    return text, code, round(time.monotonic() - t0, 1)
+
+
+def judge_swe(row, text):
+    """HealBench SWE-bench task: the failing test(s) (fail_to_pass) must pass. Regressions among the
+    pass_to_pass tests that were run are only counted (P2P_OK / P2P_FAILED), not part of the verdict."""
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    got = {}
+    for m in re.finditer(r"^(PASSED|FAILED|ERROR|XFAIL|XPASS) (\S.*?)(?: - (.*))?$", text, re.M):
+        status, node, why = m.groups()
+        if ".py::" in node or "::" in node:
+            got[node.strip()] = ("PASSED" if status == "XPASS" else status, (why or "")[:120])
+    counts = {}
+    for st, _ in got.values():
+        counts[st] = counts.get(st, 0) + 1
+    bad = {k: got.get(k, ("MISSING", "")) for k in row["f2p"] if got.get(k, ("",))[0] != "PASSED"}
+    p2p = [k for k in row["p2p"] if k in got]
+    counts["P2P_FAILED"] = sum(got[k][0] != "PASSED" for k in p2p)
+    counts["P2P_OK"] = len(p2p) - counts["P2P_FAILED"]
+    outcome = "ERROR" if not got else ("FAILED" if bad else "PASSED")
+    return outcome, counts, bad
 
 
 def judge(row, text, code):
+    if row.get("swe"):
+        return judge_swe(row, text)
     got = parse_report(text)
     # some tasks (pillow) were recorded with coloured output: their expected names carry the codes
     expected = {re.sub(r"\x1b\[[0-9;]*m", "", k): v
@@ -346,7 +461,7 @@ def main(argv=None):
     sites = None
     if any(s in HEAL_SETTINGS for s in settings) and not a.heal_anywhere:
         text, code, _, _, _ = run_container(row, "off", a, None)
-        sites = crash_sites(text, which=a.sites)
+        sites = crash_sites(text, repo_root=row.get("workdir", "/testbed"), which=a.sites)
         print("crash sites of the failing run:", sites or "none in repository code")
     for setting in settings:
         res = dict(commit=a.commit, repo=row["repo_name"], setting=setting,

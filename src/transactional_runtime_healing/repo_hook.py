@@ -17,6 +17,7 @@ failing to passing, not whole test suites.
 import hashlib
 import importlib.abc
 import importlib.machinery
+import importlib.util
 import marshal
 import os
 import pickle
@@ -98,7 +99,10 @@ class _HealLoader(importlib.abc.Loader):
             raw = f.read()
         if PRE_AST:
             return self._code_pre(filename, raw)
-        key = hashlib.sha1(raw + _VERSION.encode() + filename.encode()).hexdigest()
+        # the entry holds marshalled bytecode, which only the Python that made it can run: the key
+        # carries the bytecode magic number, because one cache folder can serve several versions
+        key = hashlib.sha1(raw + _VERSION.encode() + filename.encode()
+                           + importlib.util.MAGIC_NUMBER).hexdigest()
         path = os.path.join(self.cache_dir, key + ".pkl") if self.cache_dir else None
         if path and os.path.exists(path + ".fail"):      # known not to be rewritable
             raise SyntaxError("not instrumentable (cached)")
@@ -136,7 +140,15 @@ class _HealLoader(importlib.abc.Loader):
             return self.inner.exec_module(module)
         module.__dict__["__heal__"] = self.healer
         module.__dict__["__heal_apply__"] = _ins._apply
-        exec(code, module.__dict__)
+        try:
+            exec(code, module.__dict__)
+        except BaseException:
+            if os.environ.get("TXH_DEBUG_IMPORT") and not getattr(_HealLoader, "_shown", False):
+                import traceback                      # debugging aid: the first failing import in full
+                _HealLoader._shown = True
+                sys.stderr.write("TXH_DEBUG_IMPORT: %s failed\n" % filename)
+                traceback.print_exc()
+            raise
 
 
 class HealingFinder(importlib.abc.MetaPathFinder):

@@ -1,0 +1,34 @@
+{
+ "model": "gpt-6-luna",
+ "temperature": 0.7,
+ "run_id": "2",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You repair a Python program at the moment it crashes. The program is paused at the failing statement. You write a short piece of Python code that is run in the namespace of the crashed function (its local variables and the module globals are available). After your code runs, the program continues with the statement AFTER the failing one; the failing statement is not run again.\n\nRules:\n- Assign the variable(s) that the failing statement would have assigned, using exactly the names on the left side of the failing statement (for `r = a / b` assign `r`) and a sensible value.\n- Keep the code minimal. Do not print. Do not read or write files, start processes, use the network, or change global settings. Do not modify objects that are shared with the rest of the program unless that is the only way to repair the failure.\n- If you cannot repair it safely, answer with exactly RERAISE.\nAnswer with one Python code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "File: filepost.py, line 90, in encode_multipart_formdata\nException: TypeError: a bytes-like object is required, not 'float'\n\nFailing statement:\nbody.write(data)\n\nEnclosing function:\ndef encode_multipart_formdata(fields, boundary=None):\n    \"\"\"\n    Encode a dictionary of ``fields`` using the multipart/form-data MIME format.\n\n    :param fields:\n        Dictionary of fields or list of (key, value) or (key, value, MIME type)\n        field tuples.  The key is treated as the field name, and the value as\n        the body of the form-data bytes. If the value is a tuple of two\n        elements, then the first element is treated as the filename of the\n        form-data section and a suitable MIME type is guessed based on the\n        filename. If the value is a tuple of three elements, then the third\n        element is treated as an explicit MIME type of the form-data section.\n\n        Field names and filenames must be unicode.\n\n    :param boundary:\n        If not specified, then a random boundary will be generated using\n        :func:`mimetools.choose_boundary`.\n    \"\"\"\n    body = BytesIO()\n    if boundary is None:\n        boundary = choose_boundary()\n\n    for fieldname, value in iter_fields(fields):\n        body.write(b('--%s\\r\\n' % (boundary)))\n\n        if isinstance(value, tuple):\n            if len(value) == 3:\n                filename, data, content_type = value\n            else:\n                filename, data = value\n                content_type = get_content_type(filename)\n            writer(body).write('Content-Disposition: form-data; name=\"%s\"; '\n                               'filename=\"%s\"\\r\\n' % (fieldname, filename))\n            body.write(b('Content-Type: %s\\r\\n\\r\\n' %\n                       (content_type,)))\n        else:\n            data = value\n            writer(body).write('Content-Disposition: form-data; name=\"%s\"\\r\\n'\n                               % (fieldname))\n            body.write(b'\\r\\n')\n\n        if isinstance(data, int):\n            data = str(data)  # Backwards compatibility\n\n        if isinstance(data, six.text_type):\n            writer(body).write(data)\n        else:\n            body.write(data)\n\n        body.write(b'\\r\\n')\n\n    body.write(b('--%s--\\r\\n' % (boundary)))\n\n    content_type = str('multipart/form-data; boundary=%s' % boundary)\n\n    return body.getvalue(), content_type\n\nLocal variables at the crash:\n  fields = [('a', 0.0), ('b', ('b', 'foo'))]  # list\n  boundary = 'e723de21cfb84205b024e42d672c0d07'  # str\n  body = <_io.BytesIO object at 0x\u2026>  # BytesIO\n  data = 0.0  # float\n  fieldname = 'a'  # str\n  value = 0.0  # float\n\nTraceback (last frames):\nTraceback (most recent call last):\n  File \"filepost.py\", line 90, in encode_multipart_formdata\n    body.write(data)\nTypeError: a bytes-like object is required, not 'float'\n"
+  }
+ ],
+ "reply": "```python\nwriter(body).write(str(data))\n```",
+ "usage": {
+  "prompt_tokens": 886,
+  "completion_tokens": 120,
+  "total_tokens": 1006,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 100,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ },
+ "seconds": 1.8,
+ "created": "2026-11-30T04:34:25"
+}

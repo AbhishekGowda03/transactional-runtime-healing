@@ -12,9 +12,12 @@ What is lost compared with audit hooks (measured in experiments/compat, see the 
   * Calls that kept a reference to the original function before install() ("from os import
     remove" in a module imported earlier) are not seen.
   * Calls from C code that does not go through the Python names (a C extension calling unlink()
-    itself, `_socket.socket` / `_io.FileIO` used directly) are not seen. Audit hooks do not see
-    native system calls either, but they do see the C-level callers of the interpreter's own
-    functions.
+    itself) are not seen. Audit hooks do not see native system calls either, but they do see the
+    C-level callers of the interpreter's own functions.
+  * `_io.FileIO` and `_socket.socket` used directly: the two C types are replaced by Python
+    subclasses (`_patch_types`), so `io.FileIO(path, "w")` and `_socket.socket().connect(...)`
+    are seen. A reference to the original class that was taken before install() and is held
+    where the sweep cannot reach it (a closure, a default argument) still bypasses the check.
   * Nothing can be removed again: install() is permanent, like an audit hook.
 
 Set TXH_HOOKS=shim to use this module on a Python that has audit hooks (to compare the two).
@@ -128,6 +131,56 @@ def _patch_pathlib_accessor(hook):
             return wrapper
         setattr(acc, name, staticmethod(make()))
         patched.append(f"pathlib._NormalAccessor.{name}")
+
+
+def _patch_types(hook):
+    """`io.FileIO(path, mode)` and `_socket.socket().connect(address)` call C code directly: no
+    Python function is replaced by the wrappers above. The two types themselves are replaced by
+    subclasses that report the event first; instance and subclass checks still accept the originals
+    (so `isinstance(open(p, "rb").raw, io.FileIO)` stays true)."""
+    import _io
+    import _socket
+    orig_io, orig_sock = _io.FileIO, _socket.socket
+
+    def meta_for(orig):
+        class Meta(type):
+            def __instancecheck__(cls, inst):
+                return isinstance(inst, orig)
+
+            def __subclasscheck__(cls, sub):
+                return issubclass(sub, orig)
+        return Meta
+
+    class FileIO(orig_io, metaclass=meta_for(orig_io)):
+        def __init__(self, file, mode="r", *a, **k):
+            if not isinstance(file, int):          # a descriptor is not an open() of a path
+                hook("open", (file, mode, None))
+            super().__init__(file, mode, *a, **k)
+
+    class RawSocket(orig_sock, metaclass=meta_for(orig_sock)):
+        def connect(self, address):
+            hook("socket.connect", (self, address))
+            return orig_sock.connect(self, address)
+
+        def connect_ex(self, address):
+            hook("socket.connect", (self, address))
+            return orig_sock.connect_ex(self, address)
+
+        def sendto(self, data, *a):
+            hook("socket.sendto", (self, a[-1] if a else None))
+            return orig_sock.sendto(self, data, *a)
+
+        def sendmsg(self, buffers, *a):
+            hook("socket.sendmsg", (self, a[-1] if a else None))
+            return orig_sock.sendmsg(self, buffers, *a)
+
+    for new, orig in ((FileIO, orig_io), (RawSocket, orig_sock)):
+        new.__name__, new.__qualname__, new.__module__ = orig.__name__, orig.__qualname__, orig.__module__
+    io.FileIO = _io.FileIO = FileIO
+    _socket.socket = RawSocket
+    _wrappers[id(orig_io)] = (orig_io, FileIO)         # `from io import FileIO` taken earlier
+    _wrappers[id(orig_sock)] = (orig_sock, RawSocket)
+    patched.extend(["io.FileIO", "_io.FileIO", "_socket.socket"])
 
 
 def rebind_loaded_modules():
@@ -252,5 +305,6 @@ def install(hook):
     except Exception:
         pass
     _patch_pathlib_accessor(hook)
+    _patch_types(hook)
     if os.environ.get("TXH_SHIM_SWEEP", "1") != "0":
         rebind_loaded_modules()

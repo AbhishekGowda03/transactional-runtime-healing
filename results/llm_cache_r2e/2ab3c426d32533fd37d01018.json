@@ -1,0 +1,34 @@
+{
+ "model": "gpt-6-luna",
+ "temperature": 0.7,
+ "run_id": "2",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You repair a Python program at the moment it crashes. The program is paused at the failing statement. You write a short piece of Python code that is run in the namespace of the crashed function (its local variables and the module globals are available). After your code runs, the program continues with the statement AFTER the failing one; the failing statement is not run again.\n\nRules:\n- The failing statement is a `return`. Assign the value that should be returned to the variable `_eh_rtn` and to nothing else.\n- Keep the code minimal. Do not print. Do not read or write files, start processes, use the network, or change global settings. Do not modify objects that are shared with the rest of the program unless that is the only way to repair the failure.\n- If you cannot repair it safely, answer with exactly RERAISE.\nAnswer with one Python code block and nothing else."
+  },
+  {
+   "role": "user",
+   "content": "File: __init__.py, line 2168, in _g_sig_digits\nException: ValueError: math domain error\n\nFailing statement:\nreturn max(\n        0,\n        (math.floor(math.log10(abs(value))) + 1 if value else 1)\n        - math.floor(math.log10(delta))) if math.isfinite(value) else 0\n\nEnclosing function:\ndef _g_sig_digits(value, delta):\n    \"\"\"\n    Return the number of significant digits to %g-format *value*, assuming that\n    it is known with an error of *delta*.\n    \"\"\"\n    if delta == 0:\n        # delta = 0 may occur when trying to format values over a tiny range;\n        # in that case, replace it by the distance to the closest float.\n        delta = np.spacing(value)\n    # If e.g. value = 45.67 and delta = 0.02, then we want to round to 2 digits\n    # after the decimal point (floor(log10(0.02)) = -2); 45.67 contributes 2\n    # digits before the decimal point (floor(log10(45.67)) + 1 = 2): the total\n    # is 4 significant digits.  A value of 0 contributes 1 \"digit\" before the\n    # decimal point.\n    # For inf or nan, the precision doesn't matter.\n    return max(\n        0,\n        (math.floor(math.log10(abs(value))) + 1 if value else 1)\n        - math.floor(math.log10(delta))) if math.isfinite(value) else 0\n\nLocal variables at the crash:\n  value = -1  # int64\n  delta = -2.220446049250313e-16  # float64\n\nTraceback (last frames):\nTraceback (most recent call last):\n  File \"__init__.py\", line 2171, in _g_sig_digits\n    - math.floor(math.log10(delta))) if math.isfinite(value) else 0\n                 ^^^^^^^^^^^^^^^^^\nValueError: math domain error\n"
+  }
+ ],
+ "reply": "```python\n_eh_rtn = max(0, (math.floor(math.log10(abs(value))) + 1 if value else 1) - math.floor(math.log10(abs(delta)))) if math.isfinite(value) else 0\n```",
+ "usage": {
+  "prompt_tokens": 630,
+  "completion_tokens": 114,
+  "total_tokens": 744,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 55,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ },
+ "seconds": 1.82,
+ "created": "2026-11-30T06:15:01"
+}

@@ -26,12 +26,19 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 _PYTHON = {}
+DEFAULT_INTERPRETER = "/testbed/.venv/bin/python"
 
 
-def python_of(image, interpreter="/testbed/.venv/bin/python"):
+def _entry(interpreter):
+    """Images of the HealBench SWE-bench part may set an ENTRYPOINT (SWE-Bench Pro: /usr/bin/bash):
+    it is reset for them. The R2E images keep the plain command."""
+    return [] if interpreter == DEFAULT_INTERPRETER else ["--entrypoint", ""]
+
+
+def python_of(image, interpreter=DEFAULT_INTERPRETER):
     """(major, minor) of the repository's interpreter in the image; pulls the image if needed."""
     if image not in _PYTHON:
-        p = subprocess.run(["docker", "run", "--rm", image, interpreter, "-c",
+        p = subprocess.run(["docker", "run", "--rm"] + _entry(interpreter) + [image, interpreter, "-c",
                             "import sys; print(sys.version_info[0], sys.version_info[1])"],
                            capture_output=True, text=True, timeout=1800)
         major, minor = p.stdout.split()[-2:]
@@ -39,12 +46,12 @@ def python_of(image, interpreter="/testbed/.venv/bin/python"):
     return _PYTHON[image]
 
 
-def copy_repository(image, dest, timeout=900):
+def copy_repository(image, dest, timeout=900, root="/testbed", interpreter=DEFAULT_INTERPRETER):
     """The repository's .py files, streamed out of the image with tar (the virtual environment and
     .git are left out)."""
-    inner = ("cd /testbed && find . -name '*.py' -not -path './.venv/*' -not -path './.git/*' "
-             "-not -path './node_modules/*' -print0 | tar --null -T - -cf -")
-    src = subprocess.Popen(["docker", "run", "--rm", image, "bash", "-c", inner],
+    inner = ("cd %s && find . -name '*.py' -not -path './.venv/*' -not -path './.git/*' "
+             "-not -path './node_modules/*' -print0 | tar --null -T - -cf -" % root)
+    src = subprocess.Popen(["docker", "run", "--rm"] + _entry(interpreter) + [image, "bash", "-c", inner],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     dst = subprocess.Popen(["tar", "-xf", "-", "-C", dest], stdin=src.stdout)
     src.stdout.close()
@@ -63,22 +70,25 @@ def marker_path(image, cache_dir):
     return os.path.join(cache_dir, "pre_%s.json" % hashlib.sha1(key.encode()).hexdigest()[:16])
 
 
-def warm(image, cache_dir, timeout=3600):
+def warm(image, cache_dir, timeout=3600, interpreter=DEFAULT_INTERPRETER):
     """Decode the entries with the image's own Python (compiled code objects are kept next to them),
     so that the first healing run does not pay for it. Returns the tool's last output line."""
-    script = ("/testbed/.venv/bin/python -m transactional_runtime_healing.pre_instrument "
+    script = ("%s -m transactional_runtime_healing.pre_instrument "
               "--warm --cache /hookcache; rc=$?; chown -R %d:%d /hookcache 2>/dev/null; exit $rc"
-              % (os.getuid(), os.getgid()))
-    p = subprocess.run(["docker", "run", "--rm", "-e", "PYTHONPATH=/txh", "-e", "PYTHONDONTWRITEBYTECODE=1",
+              % (interpreter, os.getuid(), os.getgid()))
+    p = subprocess.run(["docker", "run", "--rm"] + _entry(interpreter) + ["-e", "PYTHONPATH=/txh", "-e", "PYTHONDONTWRITEBYTECODE=1",
                         "-v", "%s:/txh:ro" % os.path.join(ROOT, "src"), "-v", "%s:/hookcache" % cache_dir,
                         image, "bash", "-c", script], capture_output=True, text=True, timeout=timeout)
     return (p.stdout.strip().splitlines() or [p.stderr.strip()[-200:]])[-1]
 
 
-def ensure(image, cache_dir, jobs=None, force=False, do_warm=True):
+def ensure(image, cache_dir, jobs=None, force=False, do_warm=True, interpreter=DEFAULT_INTERPRETER,
+           root="/testbed"):
     """Make sure the pre-instrumented entries of this image's repository are in `cache_dir`.
-    Returns a dict for the result file: python, needed, files, failed, seconds."""
-    py = python_of(image)
+    `interpreter` and `root` are the repository's Python and folder in the image (the HealBench SWE-bench
+    images differ from the R2E ones). Returns a dict for the result file: python, needed, files, failed,
+    seconds."""
+    py = python_of(image, interpreter)
     info = {"image": image, "python": "%d.%d" % py, "needed": py < (3, 9)}
     if not info["needed"]:
         return info
@@ -90,15 +100,15 @@ def ensure(image, cache_dir, jobs=None, force=False, do_warm=True):
     t0 = time.monotonic()
     os.makedirs(cache_dir, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="txh-pre-") as tmp:
-        copy_repository(image, tmp)
-        written, failed = pre_instrument.instrument_tree_of(tmp, "/testbed", cache_dir,
+        copy_repository(image, tmp, root=root, interpreter=interpreter)
+        written, failed = pre_instrument.instrument_tree_of(tmp, root, cache_dir,
                                                             repo_hook._VERSION,
                                                             jobs or (os.cpu_count() or 1))
     info.update(files=written, failed=len(failed), failed_examples=failed[:10],
                 seconds=round(time.monotonic() - t0, 1), host_python="%d.%d" % sys.version_info[:2])
     if do_warm:
         t1 = time.monotonic()
-        info["warm"] = warm(image, cache_dir)
+        info["warm"] = warm(image, cache_dir, interpreter=interpreter)
         info["warm_seconds"] = round(time.monotonic() - t1, 1)
     with open(marker, "w") as f:
         json.dump(info, f)

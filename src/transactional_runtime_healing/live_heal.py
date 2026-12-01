@@ -111,6 +111,11 @@ class LiveStatus(Enum):
 
 # For the evaluation: a rejection by a safety rule is a different thing from one caused by
 # the machinery (a slow repair killed by the timeout, a child that died).
+# NOTE: the label "safety" below also covers REJECTED_REPAIR_ERROR, i.e. the repair itself raised an
+# error. That is not a rule: plain healing (no checks) records it too. Only REJECTED_CHECK,
+# REJECTED_EXTERNAL_EFFECT, REJECTED_PROTECTED_OPERATION and REJECTED_RECURRENCE are rule
+# rejections; eval_r2e.py reports them separately ("repair-err" vs "rule-rej"). Stored logs keep
+# this label unchanged.
 _CATEGORY = {"COMMITTED": "committed", "TRIAL_ACCEPTED": "pending",
              "REJECTED_REPAIR_ERROR": "safety", "REJECTED_CHECK": "safety",
              "REJECTED_EXTERNAL_EFFECT": "safety", "REJECTED_RECURRENCE": "safety",

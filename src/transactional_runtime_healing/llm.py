@@ -414,7 +414,8 @@ class LLMPropose:
             err.transient = e.code == 429 or e.code >= 500
             raise err from None
         except (urllib.error.URLError, OSError, ValueError) as e:
-            err = LLMError(f"cannot reach {self.api_base}: {type(e).__name__}")
+            why = str(getattr(e, "reason", "") or e)[:150]       # e.g. a certificate or DNS error
+            err = LLMError(f"cannot reach {self.api_base}: {type(e).__name__} {why}".rstrip())
             err.transient = True
             raise err from None
         try:
