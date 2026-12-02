@@ -396,3 +396,31 @@ def test_stable_replaces_local_ports_and_descriptors():
 def test_stable_keeps_ports_of_other_hosts():
     from transactional_runtime_healing.llm import _stable
     assert _stable("https://example.com:8443/x port=8443") == "https://example.com:8443/x port=8443"
+
+
+def test_cache_by_crash_point_gives_every_setting_the_same_answer(tmp_path, fake, monkeypatch):
+    # the local variables differ between runs (uninitialised memory, ids): with the default key
+    # that is a cache miss and a new sample; with TXH_CACHE_KEY=site it is the same answer
+    f = fake("```python\nv = 0\n```", "```python\nv = 5\n```", "```python\nv = 7\n```",
+             "```python\nv = 9\n```")
+    cache = str(tmp_path / "c")
+    a, b = ctx(tmp_path), ctx(tmp_path)
+    a.locals_["x"], b.locals_["x"] = [1, 2], [9, 9]
+    default = llm.LLMPropose(model="m", api_base=f.url, cache_dir=cache)
+    assert default(a) == "v = 0" and default(b) == "v = 5" and len(f.requests) == 2
+    monkeypatch.setenv("TXH_CACHE_KEY", "site")
+    site = llm.LLMPropose(model="m", api_base=f.url, cache_dir=cache, replay_only=True)
+    first, second = site(a), site(b)
+    assert first == second                      # same crash point, same answer
+    assert len(f.requests) == 2                 # nothing new was asked (old entries were found)
+    fresh_site = llm.LLMPropose(model="m", api_base=f.url, cache_dir=str(tmp_path / "d"))
+    x, y = fresh_site(a), fresh_site(b)
+    assert x == y == "v = 7" and len(f.requests) == 3       # one request for both
+    other = llm.LLMPropose(model="m", api_base=f.url, cache_dir=str(tmp_path / "d"), run_id="2")
+    assert other(a) == "v = 9" and len(f.requests) == 4     # another run id asks again
+
+
+def test_cache_key_setting_is_checked(tmp_path, monkeypatch):
+    monkeypatch.setenv("TXH_CACHE_KEY", "bogus")
+    with pytest.raises(ValueError):
+        llm.LLMPropose(model="m", api_base="http://x", cache_dir=str(tmp_path / "c"))

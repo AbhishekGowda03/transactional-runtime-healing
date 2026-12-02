@@ -41,8 +41,11 @@ def python_of(image, interpreter=DEFAULT_INTERPRETER):
         p = subprocess.run(["docker", "run", "--rm"] + _entry(interpreter) + [image, interpreter, "-c",
                             "import sys; print(sys.version_info[0], sys.version_info[1])"],
                            capture_output=True, text=True, timeout=1800)
-        major, minor = p.stdout.split()[-2:]
-        _PYTHON[image] = (int(major), int(minor))
+        words = p.stdout.split()
+        if len(words) < 2:
+            raise RuntimeError(f"could not start {interpreter} in {image} (docker exit {p.returncode}): "
+                               f"{(p.stderr or '').strip()[-500:] or 'no error text'}")
+        _PYTHON[image] = (int(words[-2]), int(words[-1]))
     return _PYTHON[image]
 
 

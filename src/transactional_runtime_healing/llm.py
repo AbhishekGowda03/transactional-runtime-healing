@@ -18,6 +18,12 @@ LLMPropose override them):
     TXH_TEMPERATURE sampling temperature             default 0 (the same answer every time)
     TXH_RUN_ID      repeat number; part of the cache key and the seed, so repeated runs ask
                     again instead of replaying the first answer (use with a temperature > 0)
+    TXH_CACHE_KEY   prompt | site                   default prompt (key = the whole prompt). `site`
+                    keys the cache by the crash point (file, line, function, exception type, failing
+                    statement, system prompt, run id) so that every setting of an evaluation gets the
+                    same answer for the same crash even when the local variables differ between runs
+                    (uninitialised memory, addresses). An answer that exists only under the whole-prompt
+                    key is found and stored under the site key too (old caches stay usable).
     TXH_PROMPT      rules | minimal                  default rules (see PROMPTS)
     TXH_MAX_TOKENS  limit on the answer length       default 400 (reasoning models also spend
                     it on thinking: use 2000 or more for them)
@@ -307,6 +313,9 @@ class LLMPropose:
         self.prompt_name = prompt or os.environ.get("TXH_PROMPT", "rules")
         if self.prompt_name not in PROMPTS:
             raise ValueError("TXH_PROMPT must be one of: " + ", ".join(PROMPTS))
+        self.cache_key = os.environ.get("TXH_CACHE_KEY", "prompt").lower()
+        if self.cache_key not in ("prompt", "site"):
+            raise ValueError("TXH_CACHE_KEY must be prompt or site")
         self.budget_file = budget_file or os.environ.get("TXH_BUDGET_FILE", "")
         self.max_consecutive_errors = max_consecutive_errors
         self._consecutive_errors = 0
@@ -343,6 +352,22 @@ class LLMPropose:
             d["run_id"] = self.run_id
         blob = json.dumps(d, sort_keys=True)
         return hashlib.sha256(blob.encode()).hexdigest()[:24]
+
+    def _site_key(self, messages) -> str:
+        """Key by the crash point instead of the whole prompt (TXH_CACHE_KEY=site)."""
+        user = messages[-1]["content"]
+        head = user.split("\n\nFailing statement:\n", 1)[0]
+        first, _, exc_line = head.partition("\nException: ")
+        exc_type = exc_line.split(":", 1)[0]
+        stmt = user.split("\n\nFailing statement:\n", 1)[-1].split("\n\nEnclosing function:", 1)[0]
+        d = dict(site=True, model=self.model, temperature=self.temperature, max_tokens=self.max_tokens,
+                 system=messages[0]["content"], where=first, exc=exc_type, statement=stmt)
+        if self.extra_body or not self.send_temperature or self.token_param != "max_tokens":
+            d["request_options"] = dict(extra=self.extra_body, send_temperature=self.send_temperature,
+                                        token_param=self.token_param)
+        if self.run_id:
+            d["run_id"] = self.run_id
+        return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:24]
 
     def _path(self, key) -> str:
         return os.path.join(self.cache_dir, f"{key}.json")
@@ -468,7 +493,12 @@ class LLMPropose:
                   + "\n-----", file=sys.stderr)
             return None
         key = self._key_for(messages)
-        record = self._load(key)
+        site = self._site_key(messages) if self.cache_key == "site" else None
+        record = self._load(site) if site else None
+        if record is None:
+            record = self._load(key)
+            if record is not None and site:
+                self._store(site, record)               # from now on found by the crash point
         from_cache = record is not None
         if record is not None:
             self.stats["cache_hits"] += 1
@@ -502,6 +532,8 @@ class LLMPropose:
                           seconds=round(time.monotonic() - t0, 2),
                           created=time.strftime("%Y-%m-%dT%H:%M:%S"))
             self._store(key, record)
+            if site:
+                self._store(site, record)
         usage = record.get("usage") or {}
         self.stats["prompt_tokens"] += int(usage.get("prompt_tokens") or 0)
         self.stats["completion_tokens"] += int(usage.get("completion_tokens") or 0)
