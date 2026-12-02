@@ -66,8 +66,11 @@ Limits (stated, not hidden):
     run means n nested processes until the program ends.
   * Names that the healing code creates but the function does not use (helpers) are not
     added to the program's globals; they are listed in `leaked_globals`.
-  * Log categories: "safety" rejections (error, check, effect, recurrence) versus
-    "operational" ones (timeout, child died) - report them separately.
+  * Log categories: "safety" (a rule rejected the repair: check, effect, protected operation,
+    recurrence), "repair_error" (the repair itself raised an error; plain healing records it too),
+    "operational" (timeout, child died) - report them separately.
+  * A watchdog set with faulthandler.dump_traceback_later (pytest's faulthandler_timeout) is
+    cancelled before each fork; it stays off for the rest of that test (the next test arms it again).
 """
 import atexit
 import concurrent.futures.thread as _cft
@@ -111,13 +114,13 @@ class LiveStatus(Enum):
 
 # For the evaluation: a rejection by a safety rule is a different thing from one caused by
 # the machinery (a slow repair killed by the timeout, a child that died).
-# NOTE: the label "safety" below also covers REJECTED_REPAIR_ERROR, i.e. the repair itself raised an
-# error. That is not a rule: plain healing (no checks) records it too. Only REJECTED_CHECK,
-# REJECTED_EXTERNAL_EFFECT, REJECTED_PROTECTED_OPERATION and REJECTED_RECURRENCE are rule
-# rejections; eval_r2e.py reports them separately ("repair-err" vs "rule-rej"). Stored logs keep
-# this label unchanged.
+# NOTE: REJECTED_REPAIR_ERROR (the repair itself raised an error) has its own label "repair_error".
+# It is not a rule: plain healing (no checks) records it too. Only REJECTED_CHECK,
+# REJECTED_EXTERNAL_EFFECT, REJECTED_PROTECTED_OPERATION and REJECTED_RECURRENCE are "safety"
+# (rule) rejections. Logs written before 2 Dec 2026 labelled repair errors "safety"; eval_r2e.py
+# does not use the label for them (it counts statuses: "repair-err" vs "rule-rej").
 _CATEGORY = {"COMMITTED": "committed", "TRIAL_ACCEPTED": "pending",
-             "REJECTED_REPAIR_ERROR": "safety", "REJECTED_CHECK": "safety",
+             "REJECTED_REPAIR_ERROR": "repair_error", "REJECTED_CHECK": "safety",
              "REJECTED_EXTERNAL_EFFECT": "safety", "REJECTED_RECURRENCE": "safety",
              "REJECTED_PROTECTED_OPERATION": "safety",
              "REJECTED_TIMEOUT": "operational", "REJECTED_CHILD_DIED": "operational",
@@ -316,6 +319,13 @@ class LiveHealer:
         self._busy = False
         self._attempts = 0
         self._repeat = 0
+        if os.environ.get("TXH_DEBUG_HANG"):
+            # debugging aid: `kill -USR1 <pid>` makes any process of the run (children too, the handler
+            # is inherited) print the Python stack it is stuck in to the real stderr
+            import faulthandler
+            import signal as _signal
+            self._debug_fd = os.dup(2)
+            faulthandler.register(_signal.SIGUSR1, file=self._debug_fd, all_threads=True)
 
     # ------------------------------------------------------------------
     # called by the instrumented code at a crash
@@ -376,8 +386,7 @@ class LiveHealer:
         ctx_repeat = self._seen.get(sig, 0)
         self._seen[sig] = ctx_repeat + 1
         self._repeat = ctx_repeat
-        sys.stdout.flush()
-        sys.stderr.flush()
+        P.flush_std()
         offsets = P.fd_offsets()
         self._journal = None
         if self.fs_isolation:
@@ -388,6 +397,16 @@ class LiveHealer:
         self._target = target
         r, w = os.pipe()
         loop = _running_loop()
+        # A watchdog set with faulthandler.dump_traceback_later (pytest's faulthandler_timeout does
+        # this) is a C-level thread that a fork does not copy. A child that inherited an armed watchdog
+        # waits for that thread forever when it cancels it (also at interpreter exit), so its trial never
+        # ends. Cancelling it here, in the parent, is safe and leaves the child a clean state; the next
+        # test of the run arms it again.
+        try:
+            import faulthandler
+            faulthandler.cancel_dump_traceback_later()
+        except Exception:
+            pass
         pid = os.fork()
         if pid == 0:
             os.close(r)

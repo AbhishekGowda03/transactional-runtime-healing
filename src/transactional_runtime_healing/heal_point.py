@@ -212,8 +212,7 @@ def _child(w, code, locals_, globals_, checks, fingerprint):
 
 
 def _trial(code, locals_, globals_, checks, timeout, fingerprint):
-    sys.stdout.flush()
-    sys.stderr.flush()
+    P.flush_std()
     r, w = os.pipe()
     pid = os.fork()
     if pid == 0:

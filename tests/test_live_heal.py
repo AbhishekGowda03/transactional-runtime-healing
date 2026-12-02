@@ -131,6 +131,7 @@ def test_rejected_repair_leaves_state_and_output_untouched(tmp_path):
     assert p.returncode == 1 and "ZeroDivisionError" in p.stderr
     assert p.stdout.splitlines() == ["start"]                  # nothing from the trial
     assert statuses(log) == ["REJECTED_REPAIR_ERROR"]
+    assert log[0]["category"] == "repair_error"                # not a rule rejection
 
 
 def test_parent_memory_is_untouched_after_reject(tmp_path):
@@ -606,3 +607,42 @@ def test_rejected_trial_does_not_change_the_parents_event_loop_registrations(tmp
     assert p.returncode == 0, p.stderr
     assert p.stdout.splitlines() == ["original error", "received b'x'"], p.stdout + p.stderr
     assert statuses(log) == ["REJECTED_REPAIR_ERROR"], log
+
+
+def test_watchdog_of_faulthandler_does_not_hang_the_trial(tmp_path):
+    # pytest's faulthandler_timeout arms faulthandler.dump_traceback_later: a thread that a fork does
+    # not copy. Cancelling it in the child used to wait for that thread forever (the trial never ended).
+    p, log = run_live(tmp_path, """
+        import faulthandler, sys
+        faulthandler.dump_traceback_later(1000, file=sys.stderr)
+        def f(d):
+            v = d['x'] * 2
+            return v + 1
+        r = f({'y': 1})
+        faulthandler.cancel_dump_traceback_later()
+        print('result', r)
+    """, [{"match": "d['x']", "code": "v = 0"}], timeout=30)
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.splitlines() == ["result 1"]
+    assert statuses(log) == ["COMMITTED"]
+
+
+def test_replaced_stdout_without_flush_does_not_break_the_healer(tmp_path):
+    # Some test helpers replace sys.stdout by an object that has no flush() (datalad's fake_stdout).
+    # The healer flushes before every fork; that used to raise AttributeError into the program.
+    p, log = run_live(tmp_path, """
+        import sys
+        class Fake:
+            def write(self, s):
+                sys.__stdout__.write(s)
+        sys.stdout = Fake()
+        def f(d):
+            v = d['x'] * 2
+            return v + 1
+        r = f({'y': 1})
+        print('result', r)
+        sys.stdout = sys.__stdout__          # the interpreter flushes stdout at exit
+    """, [{"match": "d['x']", "code": "v = 0"}], timeout=30)
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.splitlines() == ["result 1"]
+    assert statuses(log) == ["COMMITTED"]

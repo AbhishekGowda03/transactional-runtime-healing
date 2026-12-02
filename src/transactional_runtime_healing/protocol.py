@@ -304,8 +304,7 @@ class _FdCapture:
     captured bytes."""
 
     def start(self):
-        sys.stdout.flush()
-        sys.stderr.flush()
+        flush_std()
         self._files = [tempfile.TemporaryFile(), tempfile.TemporaryFile()]
         self._saved = [os.dup(1), os.dup(2)]
         os.dup2(self._files[0].fileno(), 1)
@@ -321,8 +320,7 @@ class _FdCapture:
         return self
 
     def stop(self):
-        sys.stdout.flush()
-        sys.stderr.flush()
+        flush_std()
         sys.stdout, sys.stderr = self._streams
         os.dup2(self._saved[0], 1)
         os.dup2(self._saved[1], 2)
@@ -404,6 +402,16 @@ def trial_in_child(attempt: Callable[[], Any],
 # ----------------------------------------------------------------------
 # Child -> parent messages: length-prefixed pickles
 # ----------------------------------------------------------------------
+def flush_std():
+    """Flush sys.stdout and sys.stderr. A program (or a test) may have replaced them by an object
+    without flush() or with a closed file; that must never turn into an error of the healer."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass
+
+
 def send(w, kind, payload):
     data = pickle.dumps((kind, payload))
     write_all(w, struct.pack(">I", len(data)) + data)
@@ -507,8 +515,7 @@ def _child(w, state, repair, checks, resume, original_error, original_site):
         payload = dict(continuation="original_error_again" if again else "new_error",
                        error=repr(e))
     send(w, "continued", payload)
-    sys.stdout.flush()
-    sys.stderr.flush()
+    flush_std()
     os._exit(0)
 
 
@@ -530,8 +537,7 @@ def transactional_heal(state, repair: Callable, checks: list, resume: Callable,
                       same type AND the same raise location
     continuation_timeout -- seconds for the continuation after commit (None = none)
     """
-    sys.stdout.flush()            # avoid duplicating buffered output in the child
-    sys.stderr.flush()
+    flush_std()            # avoid duplicating buffered output in the child
     r, w = os.pipe()
     pid = os.fork()                                           # Begin
     if pid == 0:

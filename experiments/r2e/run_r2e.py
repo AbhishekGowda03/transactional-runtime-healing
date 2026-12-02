@@ -292,7 +292,14 @@ def run_container(row, setting, a, sites):
                     if setting == "gold" else ""))
         # some images (SWE-Bench Pro) set PYTEST_ADDOPTS with --reruns=3: every failing test would run
         # up to four times, which hides the healing attempts of the first run; remove only that option
-        script = (f"cd {wd} && {activate}{apply}. /swe_in/ids.sh; "
+        xvfb = ""
+        if row.get("repo_name") == "qutebrowser":
+            # pytest-xvfb starts the display as a child of the pytest process; a forked trial child cannot
+            # wait for it and blocks forever when its test session ends (Xvfb.stop). The display is started
+            # here instead, in all settings, and the plugin is switched off.
+            extra += "-p no:xvfb "
+            xvfb = "(Xvfb :99 -screen 0 800x600x16 -nolisten tcp >/dev/null 2>&1 &); export DISPLAY=:99; sleep 1; "
+        script = (f"cd {wd} && {activate}{apply}. /swe_in/ids.sh; {xvfb}"
                   f"export PYTEST_ADDOPTS=\"${{PYTEST_ADDOPTS//--reruns=3/}}\"; "
                   f"PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' {py} -W ignore -m pytest -rA "
                   f"--tb=native --color=no -p no:cacheprovider -o addopts= {extra}\"${{IDS[@]}}\"; "
@@ -337,8 +344,11 @@ def _run_cmd(cmd, cname, folder, a):
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=a.timeout)
         text, code = p.stdout + "\n" + p.stderr, p.returncode
-    except subprocess.TimeoutExpired:
-        text, code = "timeout", -1
+    except subprocess.TimeoutExpired as e:
+        # keep what the run printed until it was stopped (e.g. a faulthandler dump of where it hangs)
+        part = "".join(x.decode("utf-8", "replace") if isinstance(x, bytes) else (x or "")
+                       for x in (e.stdout, e.stderr))
+        text, code = "timeout\n" + part, -1
         subprocess.run(["docker", "rm", "-f", cname], capture_output=True)
     except BaseException:                       # Ctrl-C, kill: do not leave the container behind
         subprocess.run(["docker", "rm", "-f", cname], capture_output=True)
