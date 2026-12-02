@@ -30,12 +30,18 @@ def main():
     ap.add_argument("eval_file")
     ap.add_argument("--workdir", default=os.path.expanduser("~/r2e_work"))
     ap.add_argument("--list", action="store_true", help="print every suspect committed repair")
+    ap.add_argument("--task", help="only this task (12-hex commit prefix); prints each distinct suspect "
+                                   "repair once with the runs it occurs in, the full statement and the "
+                                   "exception")
     a = ap.parse_args()
     rows = [json.loads(x) for x in open(a.eval_file) if x.strip()]
     tally = collections.defaultdict(lambda: collections.Counter())
+    distinct = collections.defaultdict(list)
     per_task = collections.defaultdict(lambda: collections.Counter())
     for r in rows:
         if r["setting"] not in ("plain", "plain+guard", "fork-only", "full") or r["outcome"] != "PASSED":
+            continue
+        if a.task and not r["commit"].startswith(a.task):
             continue
         tag = "" if str(r["run"]) in ("1", "") else f"_r{r['run']}"
         hp = os.path.join(a.workdir, f"{r['commit']}_{r['setting']}{tag}", "out", "heal.jsonl")
@@ -58,6 +64,8 @@ def main():
                     "AssertionError" in (d.get("exception") or ""):
                 why.append("repairs an assertion")
             if why:
+                distinct[(rp, d["line"], " + ".join(why), d.get("statement") or "",
+                          d.get("exception") or "")].append(f"{r['setting']} r{r['run']}")
                 bad.append((rp, d["line"], " + ".join(why), (d.get("statement") or "")[:70]))
         key = "suspect" if bad else "library only"
         tally[r["setting"]][key] += 1
@@ -65,6 +73,12 @@ def main():
         if bad and a.list:
             for b in bad[:6]:
                 print(f"  {r['commit']} {r['setting']:6s} r{r['run']}  {b[0]}:{b[1]}  [{b[2]}]  {b[3]!r}")
+    for (f, ln, why, st, ex), where in sorted(distinct.items()):
+        if not a.task:
+            break
+        print(f"\n{f}:{ln}  [{why}]  in {len(where)} runs: {', '.join(where)}")
+        print(f"  exception: {ex[:200]}")
+        print("  statement:\n    " + st[:1500].replace("\n", "\n    "))
     print("\nPASSED runs by what their committed repairs touched:")
     for s, c in sorted(tally.items()):
         print(f"  {s:12s} library only {c['library only']:3d}   suspect {c['suspect']:3d}   no log {c['no log']:3d}")

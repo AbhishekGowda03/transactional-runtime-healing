@@ -167,9 +167,12 @@ def per_task(rows, ok):
                           f"statuses={x.get('statuses')} skipped={x.get('skipped')}")
 
 
-TIER_NOTE = {"py37": "Python 3.7: effects are noticed by wrappers (compat_hooks.py), not audit hooks; "
-                     "direct use of io.FileIO and _socket.socket.connect is NOT noticed. "
-                     "No claim of complete protection; do not merge with the other tiers.",
+TIER_NOTE = {"py37": "Python 3.7: effects are noticed by wrappers (compat_hooks.py), not audit hooks. "
+                     "io.FileIO and _socket.socket are replaced by subclasses, so direct use is noticed. "
+                     "NOT noticed: a reference to the original function or class taken before install() "
+                     "and held where the sweep cannot reach it (closure, default argument), and native "
+                     "code that calls the system directly. No claim of complete protection; do not "
+                     "merge with the other tiers.",
              "py38": "Python 3.8: audit hooks are available; the instrumentation is done ahead of time."}
 
 
