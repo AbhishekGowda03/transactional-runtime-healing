@@ -320,8 +320,9 @@ def main():
     tables = []
     for subset, title in (("core", "Core cases"), ("limits", "Limit cases (written to find "
                                                  "where the guard stops working)"),
-                          ("undetected", "Operations the Python 3.7 wrappers do not notice "
-                                         "(audit hooks notice them)")):
+                          ("undetected", "Direct io.FileIO write and raw _socket connect (missed by the "
+                                         "Python 3.7 wrappers before the 28 Nov fix; audit hooks always "
+                                         "noticed them)")):
         lines = [f"### {title}", "",
                  "| setting | harm rate (bad) | unsafe-commit rate (bad) | residual-state rate "
                  "(rejected) | false-rejection rate (good) | median time/case | median extra "
