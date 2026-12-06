@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/scrapy/utils/template.py", 13, "render_templatefile", "AttributeError", "0ab87e7d8f87"], "occurrence": 1, "code": "path = str(path)\nrender_path = path[:-len('.tmpl')] if path.endswith('.tmpl') else path"}
