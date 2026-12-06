@@ -115,7 +115,10 @@ def one(row, setting, run, sites, a, tier="py39+"):
         outcome = "UNSUPPORTED_PY"        # the repository's Python is older than 3.9 (ast.unparse)
     rec = dict(commit=row["commit_hash"][:12], repo=row["repo_name"], tier=tier, setting=setting, run=run,
                time=time.strftime("%Y-%m-%d %H:%M:%S"), outcome=outcome, counts=counts,
-               seconds=secs, not_passing={k: v[1] for k, v in list(bad.items())[:5]})
+               seconds=secs, not_passing={k: v[1] for k, v in list(bad.items())[:5]},
+               code=R.code_version())                   # git HEAD of the code that ran, and whether src/ was clean
+    if setting == "plain" and getattr(a, "repair_replay", False) and getattr(a, "ledger_archive", None):
+        rec["ledger_file"] = R.archive_ledger(out, row["commit_hash"], run, a.ledger_archive)
     if setting in R.HEAL_SETTINGS:
         rec.update(R.summarize_healing(out))
         rec["categories"] = heal_detail(out)
@@ -311,6 +314,11 @@ def main(argv=None):
                     help="plain records the repair code of every request (per crash site and occurrence); "
                          "the other settings replay exactly that code and never call the model. A request "
                          "without an entry is a replay miss (logged per run). Needs plain first in --settings.")
+    ap.add_argument("--allow-dirty", action="store_true",
+                    help="start although src/ has uncommitted changes (the rows then say dirty_src: true)")
+    ap.add_argument("--ledger-archive", default=os.path.join(R.ROOT, "results", "r2e", "ledgers"),
+                    help="with --repair-replay: copy the repairs plain recorded to <dir>/<commit12>_r<run>.jsonl "
+                         "(commit them with the results; they identify the repair code every setting ran)")
     ap.add_argument("--retry-errors", action="store_true",
                     help="drop the healing rows of tasks with an ERROR run, then run them again")
     ap.add_argument("--summary", metavar="FILE")
@@ -335,6 +343,11 @@ def main(argv=None):
     a.workdir = os.path.abspath(os.path.expanduser(a.workdir))
     a.cache_dir = os.path.join(R.ROOT, "results", "llm_cache_r2e")
     a.no_guard = False
+    cv = R.code_version()
+    if cv["dirty_src"] and not a.allow_dirty:
+        raise SystemExit("src/ has uncommitted changes (the containers mount it from the working tree, so the "
+                         "commit would not describe this run). Commit first, or pass --allow-dirty.")
+    print("code version:", cv, flush=True)
     if a.repair_replay and "plain" in [x for x in a.settings.split(",") if x] \
             and a.settings.split(",")[0] != "plain":
         raise SystemExit("--repair-replay needs plain first in --settings")

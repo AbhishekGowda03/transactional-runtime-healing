@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -191,9 +192,43 @@ HEAL_SETTINGS = {
     "plain": dict(TXH_HEAL_MODE="plain"),                                  # HealBench-style, no fork
     "plain+guard": dict(TXH_HEAL_MODE="plain", TXH_HEAL_GUARD="taint"),    # value-matching baseline
     "fork-only": dict(TXH_HEAL_MODE="live", TXH_HEAL_NO_GUARD="1", TXH_HEAL_NO_FS_ISOLATION="1"),
+    # fork + file undo, no guard: only for the injected-failure experiment (it shows what file undo adds
+    # when the guard cannot see the write); not one of the four evaluation settings
+    "fork+undo": dict(TXH_HEAL_MODE="live", TXH_HEAL_NO_GUARD="1"),
     "full": dict(TXH_HEAL_MODE="live", TXH_HEAL_POST_COMMIT="block"),
     "live": dict(TXH_HEAL_MODE="live"),
 }
+
+
+def code_version(root=None):
+    """Which code a run used: git HEAD and whether src/ has uncommitted changes (the containers mount
+    src/ from the working tree, so a dirty tree means the commit does not describe the run).
+    {"commit": None, "dirty_src": None} when git cannot tell."""
+    root = root or ROOT
+    try:
+        head = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=20)
+        st = subprocess.run(["git", "-C", root, "status", "--porcelain", "--", "src"], capture_output=True,
+                            text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return {"commit": None, "dirty_src": None}
+    if head.returncode != 0 or st.returncode != 0:
+        return {"commit": None, "dirty_src": None}
+    return {"commit": head.stdout.strip()[:12], "dirty_src": bool(st.stdout.strip())}
+
+
+def ledger_name(commit, run_id):
+    return f"{commit[:12]}_r{run_id}.jsonl"
+
+
+def archive_ledger(out, commit, run_id, dest):
+    """Copy the repairs a plain run recorded to <dest>/<commit12>_r<run>.jsonl (kept with the results)."""
+    src = os.path.join(out, "repairs.jsonl")
+    if not os.path.isfile(src):
+        return None
+    os.makedirs(dest, exist_ok=True)
+    target = os.path.join(dest, ledger_name(commit, run_id))
+    shutil.copyfile(src, target)
+    return target
 
 
 def run_container(row, setting, a, sites):
@@ -234,19 +269,31 @@ def run_container(row, setting, a, sites):
     wd = row.get("workdir", "/testbed")
     cmd = ["docker", "run", "--rm", "--name", cname, "-e", "HOME=/tmp", "-e", "PYTHONDONTWRITEBYTECODE=1",
            "-e", "PYTHONHASHSEED=0",                  # the same prompts and test behaviour in every process
-           "-e", f"PYTHONPATH=/txh:{wd}" + (":/testbed/Tests" if row["repo_name"] == "pillow" else ""),
+           "-e", f"PYTHONPATH=/txh:{wd}" + (":/testbed/Tests" if row["repo_name"] == "pillow" else "")
+                 + getattr(a, "extra_pythonpath", ""),
            "-v", f"{tdir}:{'/swe_in' if swe else '/r2e_in' if pillow_pkg else '/testbed/r2e_tests'}:ro",
            "-v", f"{gdir}:/gold:ro", "-v", f"{os.path.join(ROOT, 'src')}:/txh:ro",
            "-v", f"{out}:/out", "-v", f"{hook_cache}:/hookcache", "-v", f"{llm_cache}:/llmcache",
            "-w", wd]
+    for m in getattr(a, "extra_mounts", ()):           # injected-failure runner: probe plugin, scenario folder
+        cmd += ["-v", m]
+    for k, v in getattr(a, "extra_env", {}).items():
+        cmd += ["-e", f"{k}={v}"]
     if swe:
         cmd += ["--entrypoint", "bash"]               # the SWE-Bench Pro images start /usr/bin/bash themselves
-    replay = healing and getattr(a, "repair_replay", False) and setting != "plain"
-    record = healing and getattr(a, "repair_replay", False) and setting == "plain"
+    ledger_dir = getattr(a, "ledger_dir", None)       # every healing setting, plain too, replays this ledger
+    replay = healing and (ledger_dir is not None or
+                          (getattr(a, "repair_replay", False) and setting != "plain"))
+    record = healing and ledger_dir is None and getattr(a, "repair_replay", False) and setting == "plain"
+    ledger_file = "repairs.jsonl"
     if replay:
-        ledger = os.path.join(a.workdir, f"{commit[:12]}_plain{run_tag}", "out", "repairs.jsonl")
+        if ledger_dir is not None:
+            ledger_file = ledger_name(commit, a.run_id)
+            ledger = os.path.join(os.path.abspath(ledger_dir), ledger_file)
+        else:
+            ledger = os.path.join(a.workdir, f"{commit[:12]}_plain{run_tag}", "out", "repairs.jsonl")
         if not os.path.isfile(ledger):
-            text = f"TXH_NO_LEDGER: the plain run has not recorded its repairs ({ledger})"
+            text = f"TXH_NO_LEDGER: no recorded repairs at {ledger}"
             with open(os.path.join(folder, "pytest.txt"), "w") as f:
                 f.write(text)
             return text, -1, copied, out, 0.0
@@ -264,7 +311,7 @@ def run_container(row, setting, a, sites):
         if record:
             env.update(TXH_REPAIR_MODE="record", TXH_REPAIR_LEDGER="/out/repairs.jsonl")
         if replay:
-            env.update(TXH_REPAIR_MODE="replay", TXH_REPAIR_LEDGER="/ledger/repairs.jsonl")
+            env.update(TXH_REPAIR_MODE="replay", TXH_REPAIR_LEDGER=f"/ledger/{ledger_file}")
         if getattr(a, "temperature", None) is not None:
             env["TXH_TEMPERATURE"] = str(a.temperature)
         if sites:
@@ -332,6 +379,7 @@ def run_container(row, setting, a, sites):
         run = f"cd {cwd} && /testbed/.venv/bin/python -W ignore {py}"
     else:
         extra = "-p transactional_runtime_healing.pytest_plugin -s " if heal_args else ""
+        extra += getattr(a, "extra_pytest", "")
         run = ("cd /testbed && PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' "
                f"/testbed/.venv/bin/python -W ignore -m pytest -rA --tb=native --color=no "
                f"-p no:cacheprovider $NOCOV {extra}r2e_tests")
@@ -343,7 +391,7 @@ def run_container(row, setting, a, sites):
              "cp /testbed/Tests/$f /testbed/r2e_tests/ 2>/dev/null; done; "
              "touch /testbed/r2e_tests/__init__.py; "
              "cp -r /r2e_in/. /testbed/r2e_tests/; ") if pillow_pkg else ""
-    script = (f"cp -r /gold/. /testbed/ 2>/dev/null; {build}"
+    script = (f"cp -r /gold/. /testbed/ 2>/dev/null; {build}{getattr(a, 'pre_script', '')}"
               f"NOCOV=$(/testbed/.venv/bin/python -c 'import pytest_cov' 2>/dev/null && echo --no-cov); "
               f"{run}; "
               f"rc=$?; chown -R {os.getuid()}:{os.getgid()} /out /hookcache /llmcache 2>/dev/null; "
