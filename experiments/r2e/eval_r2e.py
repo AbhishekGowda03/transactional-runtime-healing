@@ -264,6 +264,20 @@ def _summary(rows, detail=False):
         for s in SETTINGS:
             if s in mc:
                 print(f"  {s:12s} {mc[s][0]:5d} / {mc[s][1]:5d}")
+    led = {}
+    for r in rows:
+        if r["setting"] in R.HEAL_SETTINGS and r.get("ledger"):
+            m = led.setdefault(r["setting"], [0, 0, 0, 0])      # requests, replayed, missed, runs with a miss
+            m[0] += r["ledger"].get("ledger_requests", 0)
+            m[1] += r["ledger"].get("replay_hits", 0)
+            m[2] += r["ledger"].get("replay_misses", 0)
+            m[3] += bool(r["ledger"].get("replay_misses"))
+    if led:
+        print("\nrepair ledger: requests / replayed / replay misses (runs with a miss)"
+              "  [plain records, the other settings replay]")
+        for s in SETTINGS:
+            if s in led:
+                print(f"  {s:12s} {led[s][0]:5d} / {led[s][1]:5d} / {led[s][2]:4d}  ({led[s][3]})")
     rej = [(r, x) for r in rows for x in r.get("rejected", [])]
     if rej:
         print(f"\nrejections by a safety rule ({len(rej)}): which repair, which effect")
@@ -293,6 +307,10 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--only", help="only commits starting with this prefix")
     ap.add_argument("--keep-images", action="store_true")
+    ap.add_argument("--repair-replay", action="store_true",
+                    help="plain records the repair code of every request (per crash site and occurrence); "
+                         "the other settings replay exactly that code and never call the model. A request "
+                         "without an entry is a replay miss (logged per run). Needs plain first in --settings.")
     ap.add_argument("--retry-errors", action="store_true",
                     help="drop the healing rows of tasks with an ERROR run, then run them again")
     ap.add_argument("--summary", metavar="FILE")
@@ -317,6 +335,9 @@ def main(argv=None):
     a.workdir = os.path.abspath(os.path.expanduser(a.workdir))
     a.cache_dir = os.path.join(R.ROOT, "results", "llm_cache_r2e")
     a.no_guard = False
+    if a.repair_replay and "plain" in [x for x in a.settings.split(",") if x] \
+            and a.settings.split(",")[0] != "plain":
+        raise SystemExit("--repair-replay needs plain first in --settings")
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     done = set()
     if a.retry_errors and os.path.exists(a.out):

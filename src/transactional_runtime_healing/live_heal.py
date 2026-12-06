@@ -240,10 +240,11 @@ def _private_epoll(loop):
 class _Pending:
     """State of a trial that is running in this (child) process."""
 
-    def __init__(self, frame, ctx, record, w, cap, signature):
+    def __init__(self, frame, ctx, record, w, cap, signature, t_start=None):
         self.frame, self.ctx, self.record, self.w = frame, ctx, record, w
         self.cap, self.signature = cap, signature
         self.t0 = time.monotonic()
+        self.t_start = t_start       # when the attempt began in the parent (the clock of attempt_seconds)
 
 
 def _signature(exc):
@@ -422,7 +423,8 @@ class LiveHealer:
         record = HealRecord(ctx, code, LiveResult(LiveStatus.TRIAL_ACCEPTED,
                                                   repeat_count=self._repeat))
         cap = P._FdCapture().start()
-        self._pending = _Pending(target, ctx, record, w, cap, _signature(ctx.exception))
+        self._pending = _Pending(target, ctx, record, w, cap, _signature(ctx.exception),
+                                 t_start=getattr(self, "_t_attempt", None))
         guard = None
         if self.guard:
             roots = taint.state_roots(target, ctx.globals_)
@@ -578,7 +580,7 @@ class LiveHealer:
         res.status, res.validated_at, res.fs_effects = LiveStatus.COMMITTED, where, fs
         res.continuation_error = error
         res.reason = f"validation point: {where}"
-        t0 = getattr(self, "_t_attempt", None)       # set in the parent before the fork
+        t0 = p.t_start                               # taken in the parent before the fork, kept with this attempt
         p.record.seconds = round(time.monotonic() - t0, 4) if t0 else None
         self._write_log(p.record)
         P.send(p.w, "commit", dict(where=where))
@@ -691,7 +693,9 @@ class LiveHealer:
 
     # ------------------------------------------------------------------
     def _record(self, ctx, code, result):
-        t0, self._t_attempt = getattr(self, "_t_attempt", None), None
+        t0 = None
+        if code is not None:                         # only a real attempt owns the start time; a skipped
+            t0, self._t_attempt = getattr(self, "_t_attempt", None), None   # crash must not clear another's
         rec = HealRecord(ctx, code, result, round(time.monotonic() - t0, 4) if t0 and result else None)
         self.log.append(rec)
         self._write_log(rec)
@@ -737,6 +741,9 @@ def write_log(path, rec: HealRecord):
                 targets_missing=res.targets_missing if res else [],
                 fs_undone=res.fs_undone if res else [],
                 fs_undo_failed=res.fs_undo_failed if res else [],
+                changed=list(res.changed) if res else [],                     # names the repair bound
+                changed_locals=sorted(res.bindings) if res else [],           # ... in the crash frame
+                changed_globals=sorted(res.globals_updates) if res else [],   # ... in module globals
                 category=res.category if res else "none",
                 assertion_repair=is_assertion_repair(ctx),
                 attempt_seconds=getattr(rec, "seconds", None))

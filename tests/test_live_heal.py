@@ -646,3 +646,26 @@ def test_replaced_stdout_without_flush_does_not_break_the_healer(tmp_path):
     assert p.returncode == 0, p.stderr
     assert p.stdout.splitlines() == ["result 1"]
     assert statuses(log) == ["COMMITTED"]
+
+def test_attempt_time_survives_a_skipped_crash_while_the_trial_is_pending(tmp_path):
+    """A crash that a caller handles is only logged as skipped. It must not clear the start time of
+    the attempt that is still waiting for its validation point (that attempt got no time before)."""
+    p, entries = run_live(tmp_path, """
+        def inner():
+            x = {}['a']
+
+        def f():
+            v = {}['k']
+            try:
+                inner()
+            except KeyError:
+                pass
+            return v
+
+        print(f())
+        """, [{"match": "{}['k']", "code": "v = 3"}])
+    assert p.returncode == 0, p.stderr
+    assert any(e["status"] == "SKIPPED" for e in entries)
+    committed = [e for e in entries if e["status"] == "COMMITTED"]
+    assert len(committed) == 1
+    assert committed[0]["attempt_seconds"] is not None and committed[0]["attempt_seconds"] > 0

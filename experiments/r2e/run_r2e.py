@@ -203,7 +203,7 @@ def run_container(row, setting, a, sites):
     os.makedirs(folder, exist_ok=True)
     out = os.path.join(folder, "out")
     os.makedirs(out, exist_ok=True)
-    for n in ("heal.jsonl", "events.jsonl", "stats.json", "budget"):
+    for n in ("heal.jsonl", "events.jsonl", "stats.json", "budget", "repairs.jsonl"):
         if os.path.exists(os.path.join(out, n)):
             os.remove(os.path.join(out, n))
     tdir, gdir, copied = write_inputs(row, folder, setting)
@@ -241,15 +241,30 @@ def run_container(row, setting, a, sites):
            "-w", wd]
     if swe:
         cmd += ["--entrypoint", "bash"]               # the SWE-Bench Pro images start /usr/bin/bash themselves
+    replay = healing and getattr(a, "repair_replay", False) and setting != "plain"
+    record = healing and getattr(a, "repair_replay", False) and setting == "plain"
+    if replay:
+        ledger = os.path.join(a.workdir, f"{commit[:12]}_plain{run_tag}", "out", "repairs.jsonl")
+        if not os.path.isfile(ledger):
+            text = f"TXH_NO_LEDGER: the plain run has not recorded its repairs ({ledger})"
+            with open(os.path.join(folder, "pytest.txt"), "w") as f:
+                f.write(text)
+            return text, -1, copied, out, 0.0
+        cmd += ["-v", f"{os.path.dirname(ledger)}:/ledger:ro"]
     if healing:
-        for name in dotenv_names():                   # by name: the value never appears here
-            cmd += ["-e", name]
+        if not replay:                                # a replay never calls the model: no key goes in
+            for name in dotenv_names():               # by name: the value never appears here
+                cmd += ["-e", name]
         env = dict(TXH_HEAL_ROOT=wd, TXH_HEAL_LOG="/out/heal.jsonl",
                    TXH_HEAL_CACHE="/hookcache", TXH_LLM_EVENTS="/out/events.jsonl",
                    TXH_HEAL_STATS="/out/stats.json", TXH_CACHE_DIR="/llmcache",
                    TXH_MAX_CALLS=str(a.max_calls), TXH_BUDGET_FILE="/out/budget",
                    TXH_RUN_ID=a.run_id)
         env.update(HEAL_SETTINGS[setting])
+        if record:
+            env.update(TXH_REPAIR_MODE="record", TXH_REPAIR_LEDGER="/out/repairs.jsonl")
+        if replay:
+            env.update(TXH_REPAIR_MODE="replay", TXH_REPAIR_LEDGER="/ledger/repairs.jsonl")
         if getattr(a, "temperature", None) is not None:
             env["TXH_TEMPERATURE"] = str(a.temperature)
         if sites:
@@ -443,6 +458,15 @@ def summarize_healing(out):
                                                           for e in ev),
                             from_cache=sum(e.get("source") == "cache" for e in ev),
                             from_model=sum(e.get("source") == "model" for e in ev))
+    sp = os.path.join(out, "stats.json")
+    if os.path.exists(sp):
+        try:
+            st = json.load(open(sp))
+        except ValueError:
+            st = {}
+        if st.get("ledger_mode"):                    # repairs recorded (plain) or replayed (the others)
+            res["ledger"] = {k: st.get(k, 0) for k in ("ledger_mode", "ledger_requests", "replay_hits",
+                                                       "replay_misses")}
     return res
 
 

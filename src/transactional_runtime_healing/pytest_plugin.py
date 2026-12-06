@@ -26,6 +26,10 @@ It must be loaded with `-p` so that it is active before the repository is import
                         model is only asked while a test function is running
     TXH_HEAL_STATS      file that receives the model plug-in's counters (JSON) at the end
     TXH_LLM_EVENTS      file for one line per model request
+    TXH_REPAIR_LEDGER   file of repair code, one line per request (see repair_ledger.py)
+    TXH_REPAIR_MODE     record | replay. record: ask the model as usual and write the ledger; replay:
+                        take every repair from the ledger, never ask the model (a request without an
+                        entry gets no repair and is counted as a replay miss)
     TXH_*               the model settings of llm.py (model, API base, cache dir, run id, ...)
 
 Run with -s (no output capture): the live protocol holds back the program's output itself.
@@ -39,6 +43,7 @@ from transactional_runtime_healing import repo_hook
 ROOT = os.environ.get("TXH_HEAL_ROOT")
 FINDER = None
 PROPOSE = None
+LEDGER = None
 ACTIVE = [False]              # True while a test function body is running
 
 
@@ -68,15 +73,24 @@ def _gated(propose):
 def build_healer(env=os.environ):
     mode = env.get("TXH_HEAL_MODE", "live")
     log = env.get("TXH_HEAL_LOG")
-    if env.get("TXH_HEAL_RULES"):
+    ledger_mode, ledger_path = env.get("TXH_REPAIR_MODE", ""), env.get("TXH_REPAIR_LEDGER", "")
+    if bool(ledger_mode) != bool(ledger_path):
+        raise SystemExit("TXH_REPAIR_MODE and TXH_REPAIR_LEDGER must be set together")
+    global PROPOSE, LEDGER
+    if ledger_mode == "replay":
+        propose = None                              # nothing asks the model: every repair is replayed
+    elif env.get("TXH_HEAL_RULES"):
         from transactional_runtime_healing.live_run import rules_propose
         with open(env["TXH_HEAL_RULES"]) as f:
             propose = rules_propose(json.load(f))
     else:
         from transactional_runtime_healing.llm import LLMPropose
         propose = LLMPropose(events_path=env.get("TXH_LLM_EVENTS"))
-        global PROPOSE
         PROPOSE = propose
+    if ledger_mode:
+        from transactional_runtime_healing.repair_ledger import RepairLedger
+        propose = LEDGER = RepairLedger(ledger_path, ledger_mode, inner=propose,
+                                        events_path=env.get("TXH_LLM_EVENTS"))
     propose = _gated(propose)
     if mode == "plain":
         from transactional_runtime_healing.plain_heal import PlainHealer
@@ -119,7 +133,15 @@ def pytest_terminal_summary(terminalreporter):
     if FINDER is not None:
         terminalreporter.write_line(f"runtime healing: {len(FINDER.instrumented)} modules "
                                     f"instrumented, {len(FINDER.skipped)} left unchanged")
+    write_stats()
+
+
+def write_stats():
+    """Counters of the model plug-in and of the repair ledger, as JSON, to TXH_HEAL_STATS."""
     path = os.environ.get("TXH_HEAL_STATS")
-    if path and PROPOSE is not None:
+    if path and (PROPOSE is not None or LEDGER is not None):
+        stats = dict(PROPOSE.stats) if PROPOSE is not None else {}
+        if LEDGER is not None:
+            stats.update(LEDGER.stats)
         with open(path, "w") as f:
-            json.dump(PROPOSE.stats, f)
+            json.dump(stats, f)

@@ -8,7 +8,6 @@ TXH_HEAL_ROOT is set. Repairs are only requested while a test method runs (setUp
 and imports are not healed). SCRIPT is run as __main__ with the current directory unchanged.
 R2E-Gym tasks use such a script (tornado_unittest_runner.py).
 """
-import json
 import os
 import runpy
 import sys
@@ -41,10 +40,7 @@ def main(argv=None):
         if PP.FINDER is not None:
             print(f"runtime healing: {len(PP.FINDER.instrumented)} modules instrumented, "
                   f"{len(PP.FINDER.skipped)} left unchanged", file=sys.stderr)
-        path = os.environ.get("TXH_HEAL_STATS")
-        if path and PP.PROPOSE is not None:
-            with open(path, "w") as f:
-                json.dump(PP.PROPOSE.stats, f)
+        PP.write_stats()
 
 
 if __name__ == "__main__":
