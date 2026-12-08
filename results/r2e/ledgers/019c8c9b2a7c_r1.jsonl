@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/numpy/core/fromnumeric.py", 86, "_wrapreduction", "ValueError", "34c9fa6b79d3"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/numpy/core/fromnumeric.py", 86, "_wrapreduction", "ValueError", "34c9fa6b79d3"], "occurrence": 2, "code": null}

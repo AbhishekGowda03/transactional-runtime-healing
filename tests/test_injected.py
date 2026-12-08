@@ -156,3 +156,13 @@ def test_run_one_reads_harm_from_the_folder_and_keeps_the_logs(tmp_path, monkeyp
     rows.write_text(json.dumps(rec) + "\n")
     RI.summary(str(rows))                                                      # prints the table without failing
     assert RI.already_done(str(rows)) == {("S01", "fork-only", 2)}
+
+
+def test_addendum_scenario_is_s13_with_a_closed_file(tmp_path):
+    import run_addendum as RA
+    s13b, s13 = RA.S13B, S.BY_ID["S13"]
+    assert s13b["id"] == "S13B" and s13b["task"] == s13["task"] and s13b["predicted"] == s13["predicted"]
+    assert s13b["raise_after"] is False and "with open(" in s13b["payload"]
+    assert [s["id"] for s in S.SCENARIOS][:13] == [f"S{i:02d}" for i in range(1, 14)]   # the frozen list is untouched
+    harm, detail = run_payload(tmp_path, s13b)
+    assert harm, detail

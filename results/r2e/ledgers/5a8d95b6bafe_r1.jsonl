@@ -1,0 +1,4 @@
+{"seq": 1, "site": ["/testbed/aiohttp/web.py", 1264, "cleanup", "TypeError", "8fba7cc2911e"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/aiohttp/web.py", 1263, "cleanup", "TypeError", "007f72b4d01d"], "occurrence": 1, "code": null}
+{"seq": 3, "site": ["/testbed/aiohttp/web.py", 1268, "finish_connections", "TypeError", "aa0eac94351f"], "occurrence": 1, "code": "pass"}
+{"seq": 4, "site": ["/testbed/aiohttp/web.py", 1225, "make_handler", "AttributeError", "906bd97a332b"], "occurrence": 1, "code": "kwargs.setdefault('logger', __import__('logging').getLogger('tornado.application'))"}

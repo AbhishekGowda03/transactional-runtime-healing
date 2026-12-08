@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/pandas/io/formats/format.py", 1963, "_trim_zeros_complex", "ValueError", "dea906dd1f65"], "occurrence": 1, "code": "padded_length = 0"}

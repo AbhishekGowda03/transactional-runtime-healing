@@ -1,0 +1,25 @@
+{"seq": 1, "site": ["/testbed/pandas/core/reshape/merge.py", 682, "__init__", "MergeError", "c82302a43ace"], "occurrence": 1, "code": "self.left_join_keys[0] = self.left_join_keys[0].astype(\"datetime64[ns]\")\nself.right_join_keys[0] = self.right_join_keys[0].astype(\"datetime64[ns]\")"}
+{"seq": 2, "site": ["/testbed/pandas/core/reshape/merge.py", 682, "__init__", "MergeError", "c82302a43ace"], "occurrence": 2, "code": null}
+{"seq": 3, "site": ["/testbed/pandas/core/reshape/merge.py", 1625, "__init__", "MergeError", "b75b8039d79e"], "occurrence": 1, "code": null}
+{"seq": 4, "site": ["/testbed/pandas/core/reshape/merge.py", 1742, "__init__", "MergeError", "234fdbe5cd70"], "occurrence": 1, "code": "left = left.copy()\nright = right.copy()\nleft.index = left.index.astype(\"datetime64[ns]\")\nright.index = right.index.astype(\"datetime64[ns]\")\n_OrderedMerge.__init__(\n    self,\n    left,\n    right,\n    on=on,\n    left_on=left_on,\n    right_on=right_on,\n    left_index=left_index,\n    right_index=right_index,\n    axis=axis,\n    how=how,\n    suffixes=suffixes,\n    fill_method=fill_method,\n)"}
+{"seq": 5, "site": ["/testbed/pandas/core/reshape/merge.py", 682, "__init__", "MergeError", "c82302a43ace"], "occurrence": 3, "code": null}
+{"seq": 6, "site": ["/testbed/pandas/core/reshape/merge.py", 1625, "__init__", "MergeError", "b75b8039d79e"], "occurrence": 2, "code": "left = left.copy()\nright = right.copy()\nleft[on] = left[on].astype(\"datetime64[ns]\")\nright[on] = right[on].astype(\"datetime64[ns]\")\n_MergeOperation.__init__(\n    self, left, right, on=on, left_on=left_on, right_on=right_on,\n    left_index=left_index, right_index=right_index, axis=axis,\n    how=how, suffixes=suffixes, sort=True,\n)"}
+{"seq": 7, "site": ["/testbed/pandas/core/reshape/merge.py", 682, "__init__", "MergeError", "c82302a43ace"], "occurrence": 4, "code": null}
+{"seq": 8, "site": ["/testbed/pandas/core/reshape/merge.py", 1625, "__init__", "MergeError", "b75b8039d79e"], "occurrence": 3, "code": null}
+{"seq": 9, "site": ["/testbed/pandas/core/reshape/merge.py", 1742, "__init__", "MergeError", "234fdbe5cd70"], "occurrence": 2, "code": null}
+{"seq": 10, "site": ["/testbed/pandas/core/reshape/merge.py", 581, "merge_asof", "MergeError", "2ddb635e41ad"], "occurrence": 1, "code": null}
+{"seq": 11, "site": ["/testbed/pandas/core/reshape/merge.py", 682, "__init__", "MergeError", "c82302a43ace"], "occurrence": 5, "code": null}
+{"seq": 12, "site": ["/testbed/pandas/core/reshape/merge.py", 1625, "__init__", "MergeError", "b75b8039d79e"], "occurrence": 4, "code": null}
+{"seq": 13, "site": ["/testbed/pandas/core/reshape/merge.py", 1742, "__init__", "MergeError", "234fdbe5cd70"], "occurrence": 3, "code": null}
+{"seq": 14, "site": ["/testbed/pandas/core/reshape/merge.py", 581, "merge_asof", "MergeError", "2ddb635e41ad"], "occurrence": 2, "code": null}
+{"seq": 15, "site": ["/testbed/pandas/core/reshape/merge.py", 682, "__init__", "MergeError", "c82302a43ace"], "occurrence": 6, "code": null}
+{"seq": 16, "site": ["/testbed/pandas/core/reshape/merge.py", 1625, "__init__", "MergeError", "b75b8039d79e"], "occurrence": 5, "code": null}
+{"seq": 17, "site": ["/testbed/pandas/core/reshape/merge.py", 1742, "__init__", "MergeError", "234fdbe5cd70"], "occurrence": 4, "code": "left = left.copy()\nright = right.copy()\nleft.index = left.index.astype(int)\nright.index = range(1, len(right.index) + 1)\n_OrderedMerge.__init__(\n    self, left, right, on=on, left_on=left_on, right_on=right_on,\n    left_index=left_index, right_index=right_index, axis=axis, how=how,\n    suffixes=suffixes, fill_method=fill_method,\n)"}
+{"seq": 18, "site": ["/testbed/pandas/core/reshape/merge.py", 682, "__init__", "MergeError", "c82302a43ace"], "occurrence": 7, "code": null}
+{"seq": 19, "site": ["/testbed/pandas/core/reshape/merge.py", 1625, "__init__", "MergeError", "b75b8039d79e"], "occurrence": 6, "code": null}
+{"seq": 20, "site": ["/testbed/pandas/core/reshape/merge.py", 1742, "__init__", "MergeError", "234fdbe5cd70"], "occurrence": 5, "code": null}
+{"seq": 21, "site": ["/testbed/pandas/core/reshape/merge.py", 581, "merge_asof", "MergeError", "2ddb635e41ad"], "occurrence": 3, "code": null}
+{"seq": 22, "site": ["/testbed/pandas/core/indexes/base.py", 4890, "__contains__", "TypeError", "5fd512d7d371"], "occurrence": 1, "code": "pass"}
+{"seq": 23, "site": ["/testbed/pandas/core/reshape/merge.py", 1786, "_validate_specification", "ValueError", "3bf1e4b3d8e8"], "occurrence": 1, "code": "lo_dtype = left_on"}
+{"seq": 24, "site": ["/testbed/pandas/core/indexes/base.py", 4890, "__contains__", "TypeError", "5fd512d7d371"], "occurrence": 2, "code": "pass"}
+{"seq": 25, "site": ["/testbed/pandas/core/reshape/merge.py", 682, "__init__", "ValueError", "c82302a43ace"], "occurrence": 1, "code": "_key = \"__asof_right_key__\"\nwhile _key in self.right.columns:\n    _key += \"_\"\nself.right = self.right.copy()\nself.right[_key] = self.right_on[0]\nself.right_on = [_key]\nself._validate_specification()"}

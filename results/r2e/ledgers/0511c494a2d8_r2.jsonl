@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/pandas/core/resample.py", 1800, "_wrap_result", "AttributeError", "50e0d520d797"], "occurrence": 1, "code": "result.index = result.index.set_levels([\n    level.to_period(self.freq) if hasattr(level, \"to_period\") else level\n    for level in result.index.levels\n])"}

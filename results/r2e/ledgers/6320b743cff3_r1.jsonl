@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/scrapy/http/response/__init__.py", 81, "replace", "TypeError", "2c04f2e1d675"], "occurrence": 1, "code": "kwargs.pop('encoding', None)\n_eh_rtn = cls(*args, **kwargs)"}

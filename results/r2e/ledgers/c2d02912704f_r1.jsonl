@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/pandas/core/arrays/_mixins.py", 252, "__setitem__", "ValueError", "a645f95a934c"], "occurrence": 1, "code": "self._ndarray[key] = value.reshape((2, 1))"}

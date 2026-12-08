@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/src/PIL/TiffImagePlugin.py", 1526, "_save", "AttributeError", "35e0222e68fb"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/src/PIL/TiffImagePlugin.py", 1523, "_save", "AttributeError", "c1f51d3f2a10"], "occurrence": 1, "code": "exif = Image.Exif()\nexif.load(info)\ninfo = exif\nifd[key] = info.get(key)"}

@@ -1,0 +1,9 @@
+{"seq": 1, "site": ["/testbed/scrapy/responsetypes.py", 95, "from_body", "TypeError", "15ee87897397"], "occurrence": 1, "code": "_eh_cond = True"}
+{"seq": 2, "site": ["/testbed/scrapy/responsetypes.py", 57, "from_content_type", "TypeError", "dd29099e8861"], "occurrence": 1, "code": "mimetype = content_type.split(b';')[0].strip().lower().decode('latin1')"}
+{"seq": 3, "site": ["/testbed/scrapy/responsetypes.py", 106, "from_args", "TypeError", "7777bfd0f141"], "occurrence": 1, "code": "cls = self.from_filename('data.xml.gz')"}
+{"seq": 4, "site": ["/testbed/scrapy/utils/python.py", 185, "isbinarytext", "TypeError", "a89713ff3504"], "occurrence": 1, "code": "text = text.encode(\"latin-1\")"}
+{"seq": 5, "site": ["/testbed/scrapy/utils/python.py", 185, "isbinarytext", "TypeError", "a89713ff3504"], "occurrence": 2, "code": "text = text.encode()"}
+{"seq": 6, "site": ["/testbed/scrapy/utils/python.py", 185, "isbinarytext", "TypeError", "a89713ff3504"], "occurrence": 3, "code": "text = text.encode(\"latin1\")"}
+{"seq": 7, "site": ["/testbed/scrapy/utils/python.py", 185, "isbinarytext", "TypeError", "a89713ff3504"], "occurrence": 4, "code": "text = text.encode(\"utf-8\")"}
+{"seq": 8, "site": ["/testbed/scrapy/responsetypes.py", 57, "from_content_type", "TypeError", "dd29099e8861"], "occurrence": 2, "code": "mimetype = content_type.split(b';')[0].strip().lower().decode('latin1')"}
+{"seq": 9, "site": ["/testbed/scrapy/responsetypes.py", 57, "from_content_type", "TypeError", "dd29099e8861"], "occurrence": 3, "code": "mimetype = content_type.split(b';')[0].strip().lower().decode('ascii')"}

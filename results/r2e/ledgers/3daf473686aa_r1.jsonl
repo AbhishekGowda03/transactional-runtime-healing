@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/scrapy/downloadermiddlewares/httpcompression.py", 29, "process_request", "TypeError", "899112991a4a"], "occurrence": 1, "code": "request.headers.setdefault('Accept-Encoding', b','.join(ACCEPTED_ENCODINGS))"}

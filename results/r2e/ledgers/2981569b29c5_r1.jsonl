@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/src/PIL/WebPImagePlugin.py", 292, "_save_all", "TypeError", "a5b0589891eb"], "occurrence": 1, "code": "timestamp += duration or 0"}
+{"seq": 2, "site": ["/testbed/src/PIL/WebPImagePlugin.py", 292, "_save_all", "TypeError", "a5b0589891eb"], "occurrence": 2, "code": "timestamp += duration or 0"}

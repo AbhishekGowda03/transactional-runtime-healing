@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/src/PIL/PngImagePlugin.py", 1053, "_write_multiple_frames", "IndexError", "339739cb42fd"], "occurrence": 1, "code": "base_im = Image.core.fill(\"RGBA\", im.size, (0, 0, 0, 0))"}
+{"seq": 2, "site": ["/testbed/src/PIL/PngImagePlugin.py", 1036, "_write_multiple_frames", "AttributeError", "e2ef82fa8a09"], "occurrence": 1, "code": "base_im = im_frame._new(base_im)\ndelta = ImageChops.subtract_modulo(\n    im_frame.convert(\"RGB\"), base_im.convert(\"RGB\")\n)"}

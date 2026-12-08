@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/numpy/lib/twodim_base.py", 221, "eye", "TypeError", "a097576dca98"], "occurrence": 1, "code": "m[:int(M) - int(k)].flat[int(i)::int(M) + 1] = 1"}
+{"seq": 2, "site": ["/testbed/numpy/lib/twodim_base.py", 221, "eye", "TypeError", "a097576dca98"], "occurrence": 2, "code": "m[:int(M-k)].flat[int(i)::int(M)+1] = 1"}

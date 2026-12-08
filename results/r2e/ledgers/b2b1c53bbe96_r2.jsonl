@@ -1,0 +1,6 @@
+{"seq": 1, "site": ["/testbed/pandas/core/apply.py", 1075, "agg", "TypeError", "0e1ad6763038"], "occurrence": 1, "code": "result = f(self.obj)"}
+{"seq": 2, "site": ["/testbed/pandas/core/apply.py", 1075, "agg", "TypeError", "0e1ad6763038"], "occurrence": 2, "code": "result = f(self.obj)"}
+{"seq": 3, "site": ["/testbed/pandas/core/apply.py", 1075, "agg", "TypeError", "0e1ad6763038"], "occurrence": 3, "code": null}
+{"seq": 4, "site": ["/testbed/pandas/core/apply.py", 1072, "agg", "TypeError", "1c88cfc4105d"], "occurrence": 1, "code": null}
+{"seq": 5, "site": ["/testbed/pandas/core/apply.py", 1052, "agg", "TypeError", "bb69e29ff0b4"], "occurrence": 1, "code": null}
+{"seq": 6, "site": ["/testbed/pandas/core/series.py", 4235, "aggregate", "TypeError", "6d5822137aa2"], "occurrence": 1, "code": "result = func(self, *args)"}

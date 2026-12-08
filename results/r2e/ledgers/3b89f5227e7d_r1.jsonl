@@ -1,0 +1,7 @@
+{"seq": 1, "site": ["/testbed/numpy/core/function_base.py", 284, "logspace", "ValueError", "bf053970bab9"], "occurrence": 1, "code": "_eh_rtn = _nx.power(base, y[:, None])"}
+{"seq": 2, "site": ["/testbed/numpy/core/numeric.py", 1381, "normalize_axis_tuple", "AxisError", "67dc77c885bb"], "occurrence": 1, "code": null}
+{"seq": 3, "site": ["/testbed/numpy/core/numeric.py", 1451, "moveaxis", "AxisError", "8a3aae3e1ba5"], "occurrence": 1, "code": "destination = (0,)"}
+{"seq": 4, "site": ["/testbed/numpy/core/function_base.py", 284, "logspace", "ValueError", "bf053970bab9"], "occurrence": 2, "code": "_eh_rtn = _nx.power(_nx.expand_dims(base, axis=axis), _nx.expand_dims(y, axis=0))"}
+{"seq": 5, "site": ["/testbed/numpy/core/function_base.py", 284, "logspace", "ValueError", "bf053970bab9"], "occurrence": 3, "code": "_eh_rtn = _nx.power(_nx.expand_dims(base, axis=axis), y.reshape((1,) * (base.ndim - 1) + (num,) if axis == -1 else (num,) + (1,) * (base.ndim - 1)))"}
+{"seq": 6, "site": ["/testbed/numpy/core/function_base.py", 284, "logspace", "ValueError", "bf053970bab9"], "occurrence": 4, "code": "_eh_rtn = _nx.power(_nx.expand_dims(base, axis=axis), y)"}
+{"seq": 7, "site": ["/testbed/numpy/core/function_base.py", 284, "logspace", "ValueError", "bf053970bab9"], "occurrence": 5, "code": "_eh_rtn = _nx.power(_nx.expand_dims(base, axis=axis), y)"}

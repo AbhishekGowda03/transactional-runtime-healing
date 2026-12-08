@@ -1,0 +1,5 @@
+{"seq": 1, "site": ["/testbed/pandas/core/generic.py", 5595, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 1, "code": "_eh_rtn = self[name]"}
+{"seq": 2, "site": ["/testbed/pandas/core/generic.py", 5595, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 2, "code": null}
+{"seq": 3, "site": ["/testbed/pandas/core/generic.py", 5595, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 3, "code": "_eh_rtn = self.to_numpy().__array_interface__"}
+{"seq": 4, "site": ["/testbed/pandas/core/generic.py", 5595, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 4, "code": null}
+{"seq": 5, "site": ["/testbed/pandas/core/generic.py", 5595, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 5, "code": "_eh_rtn = self.to_numpy().__array_interface__"}

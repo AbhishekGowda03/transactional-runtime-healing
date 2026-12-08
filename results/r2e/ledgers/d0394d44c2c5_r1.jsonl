@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/src/PIL/Image.py", 2209, "save", "KeyError", "7be4676daa40"], "occurrence": 1, "code": "save_handler = SAVE[\"PNG\"]"}
+{"seq": 2, "site": ["/testbed/src/PIL/Image.py", 2209, "save", "KeyError", "7be4676daa40"], "occurrence": 2, "code": "save_handler = SAVE[\"PNG\"]"}

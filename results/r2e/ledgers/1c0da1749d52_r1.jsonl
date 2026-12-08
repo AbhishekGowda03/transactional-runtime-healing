@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/scrapy/utils/datatypes.py", 229, "update", "ValueError", "85f4c64234e5"], "occurrence": 1, "code": "_pairs = seq.items() if hasattr(seq, \"items\") else seq\nsuper(CaselessDict, self).update(\n    (self.normkey(k), self.normvalue(v)) for k, v in _pairs\n)"}
+{"seq": 2, "site": ["/testbed/scrapy/utils/datatypes.py", 229, "update", "ValueError", "85f4c64234e5"], "occurrence": 2, "code": "dict.update(self, ((self.normkey(k), self.normvalue(v)) for k, v in seq.items()))"}

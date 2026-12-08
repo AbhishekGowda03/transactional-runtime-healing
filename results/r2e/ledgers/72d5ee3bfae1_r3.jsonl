@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/src/PIL/ImageFile.py", 225, "load", "ValueError", "a0fa2739596d"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/src/PIL/ImageFile.py", 224, "load", "ValueError", "d31e0ff43fb2"], "occurrence": 1, "code": "self.fp = open(self.filename, \"rb\")\nread = self.fp.read\nseek = self.fp.seek"}

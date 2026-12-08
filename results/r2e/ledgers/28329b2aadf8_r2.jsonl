@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/numpy/ma/core.py", 2360, "masked_invalid", "TypeError", "dc4589462106"], "occurrence": 1, "code": "_eh_rtn = masked_array(a, copy=copy)"}

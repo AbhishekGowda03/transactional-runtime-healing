@@ -1,0 +1,3 @@
+{"seq": 1, "site": ["/testbed/scrapy/utils/python.py", 107, "to_unicode", "UnicodeDecodeError", "63c4f78d5840"], "occurrence": 1, "code": "_eh_rtn = text.decode('latin-1')"}
+{"seq": 2, "site": ["/testbed/scrapy/utils/python.py", 107, "to_unicode", "UnicodeDecodeError", "63c4f78d5840"], "occurrence": 2, "code": "_eh_rtn = text.decode(encoding, 'replace')"}
+{"seq": 3, "site": ["/testbed/scrapy/utils/python.py", 107, "to_unicode", "UnicodeDecodeError", "63c4f78d5840"], "occurrence": 3, "code": "_eh_rtn = text.decode(encoding, 'replace')"}

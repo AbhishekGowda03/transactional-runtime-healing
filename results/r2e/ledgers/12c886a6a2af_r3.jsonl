@@ -1,0 +1,12 @@
+{"seq": 1, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 1, "code": "_eh_rtn = {}"}
+{"seq": 2, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 2, "code": "_eh_rtn = {}"}
+{"seq": 3, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 3, "code": "_eh_rtn = {}"}
+{"seq": 4, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 4, "code": "_eh_rtn = {}"}
+{"seq": 5, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 5, "code": null}
+{"seq": 6, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 6, "code": null}
+{"seq": 7, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 7, "code": null}
+{"seq": 8, "site": ["/testbed/pandas/core/reshape/merge.py", 212, "_cross_merge", "AttributeError", "5af4be1f505c"], "occurrence": 1, "code": "left = left.to_frame().assign(**{cross_col: 1})\nright = right.to_frame()"}
+{"seq": 9, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 8, "code": "_eh_rtn = {}"}
+{"seq": 10, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 9, "code": "_eh_rtn = {}"}
+{"seq": 11, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 10, "code": "_eh_rtn = {}"}
+{"seq": 12, "site": ["/testbed/pandas/core/generic.py", 6185, "__getattr__", "AttributeError", "84c7297e6517"], "occurrence": 11, "code": "_eh_rtn = {}"}

@@ -1,0 +1,7 @@
+{"seq": 1, "site": ["/testbed/src/PIL/ImageDraw.py", 161, "line", "TypeError", "7f879eb0c35c"], "occurrence": 1, "code": "xy = tuple(zip(xy[::2], xy[1::2]))\npoint = xy[i]\nangles = [\n    math.degrees(math.atan2(end[0] - start[0], start[1] - end[1])) % 360\n    for start, end in ((xy[i - 1], point), (point, xy[i + 1]))\n]"}
+{"seq": 2, "site": ["/testbed/src/PIL/ImageDraw.py", 161, "line", "IndexError", "7f879eb0c35c"], "occurrence": 1, "code": "angles = [0, 0]"}
+{"seq": 3, "site": ["/testbed/src/PIL/ImageDraw.py", 159, "line", "IndexError", "ead9ff1404be"], "occurrence": 1, "code": "xy = xy + (xy[-1],) * max(0, i + 2 - len(xy))\npoint = xy[i]"}
+{"seq": 4, "site": ["/testbed/src/PIL/ImageDraw.py", 161, "line", "TypeError", "7f879eb0c35c"], "occurrence": 2, "code": "angles = [0, 0]"}
+{"seq": 5, "site": ["/testbed/src/PIL/ImageDraw.py", 161, "line", "TypeError", "7f879eb0c35c"], "occurrence": 3, "code": "xy = list(zip(xy[::2], xy[1::2]))\npoint = xy[i]\nangles = [\n    math.degrees(math.atan2(end[0] - start[0], start[1] - end[1])) % 360\n    for start, end in ((xy[i - 1], point), (point, xy[i + 1]))\n]"}
+{"seq": 6, "site": ["/testbed/src/PIL/ImageDraw.py", 161, "line", "IndexError", "7f879eb0c35c"], "occurrence": 2, "code": "angles = [0, 0]"}
+{"seq": 7, "site": ["/testbed/src/PIL/ImageDraw.py", 159, "line", "IndexError", "ead9ff1404be"], "occurrence": 2, "code": "i = len(xy) - 1"}

@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/scrapy/mail.py", 57, "send", "AttributeError", "16d7de9874b9"], "occurrence": 1, "code": "rcpts = [to, cc]"}

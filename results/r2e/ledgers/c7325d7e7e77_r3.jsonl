@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/pandas/core/arrays/datetimelike.py", 950, "_cmp_method", "TypeError", "078576cc717f"], "occurrence": 1, "code": "_eh_rtn = np.where(\n    isna(np.asarray(self, dtype=object)) | isna(other),\n    op is operator.ne,\n    op(\n        np.asarray(self, dtype=object),\n        np.where(isna(other), np.asarray(self, dtype=object), other),\n    ),\n)"}

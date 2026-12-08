@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/numpy/ma/core.py", 4158, "_comparison", "TypeError", "d9f41c734b65"], "occurrence": 1, "code": "check = np.where(mask, compare(smask == np.ones((), smask.dtype), omask), check)"}
+{"seq": 2, "site": ["/testbed/numpy/ma/core.py", 4158, "_comparison", "TypeError", "d9f41c734b65"], "occurrence": 2, "code": "sm_full = np.logical_and.reduce([smask[name] for name in smask.dtype.names])\ncheck = np.where(mask, compare(sm_full, omask), check)"}

@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/numpy/polynomial/_polybase.py", 502, "__getstate__", "AttributeError", "895d9a7b23e7"], "occurrence": 1, "code": "ret['symbol'] = self.symbol"}
+{"seq": 2, "site": ["/testbed/numpy/polynomial/_polybase.py", 502, "__getstate__", "AttributeError", "895d9a7b23e7"], "occurrence": 2, "code": "ret['symbol'] = self.symbol"}

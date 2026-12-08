@@ -1,0 +1,6 @@
+{"seq": 1, "site": ["/testbed/numpy/polynomial/_polybase.py", 512, "__call__", "TypeError", "c0eb56280613"], "occurrence": 1, "code": "arg = off + scl*np.asarray(arg)"}
+{"seq": 2, "site": ["/testbed/numpy/polynomial/_polybase.py", 512, "__call__", "TypeError", "c0eb56280613"], "occurrence": 2, "code": "arg = off + scl * np.asarray(arg)"}
+{"seq": 3, "site": ["/testbed/numpy/polynomial/_polybase.py", 512, "__call__", "TypeError", "c0eb56280613"], "occurrence": 3, "code": "arg = off + scl*np.asarray(arg)"}
+{"seq": 4, "site": ["/testbed/numpy/polynomial/_polybase.py", 512, "__call__", "TypeError", "c0eb56280613"], "occurrence": 4, "code": "arg = off + scl * np.asarray(arg)"}
+{"seq": 5, "site": ["/testbed/numpy/polynomial/_polybase.py", 512, "__call__", "TypeError", "c0eb56280613"], "occurrence": 5, "code": "arg = off + scl*np.asarray(arg)"}
+{"seq": 6, "site": ["/testbed/numpy/polynomial/_polybase.py", 512, "__call__", "TypeError", "c0eb56280613"], "occurrence": 6, "code": "arg = off + scl*np.asarray(arg)"}

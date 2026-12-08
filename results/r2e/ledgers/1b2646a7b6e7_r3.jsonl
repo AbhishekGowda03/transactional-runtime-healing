@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/pandas/core/reshape/merge.py", 1262, "_maybe_coerce_merge_keys", "AttributeError", "4ffef582676e"], "occurrence": 1, "code": "_eh_cond = lk._values._categories_match_up_to_permutation(rk)"}

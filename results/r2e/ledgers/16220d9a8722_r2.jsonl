@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/src/PIL/Image.py", 1822, "resize", "TypeError", "e62f8cae8794"], "occurrence": 1, "code": "_eh_rtn = self._new(self.im.resize((int(size[0]), int(size[1])), resample, box))"}

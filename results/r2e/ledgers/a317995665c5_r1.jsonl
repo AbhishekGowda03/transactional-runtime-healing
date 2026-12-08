@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/pandas/core/dtypes/concat.py", 135, "concat_compat", "AxisError", "7ad9d891ed45"], "occurrence": 1, "code": "result = np.concatenate([arr[:, None] for arr in to_concat_arrs], axis=1)"}

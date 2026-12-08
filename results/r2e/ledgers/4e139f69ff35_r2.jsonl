@@ -1,0 +1,4 @@
+{"seq": 1, "site": ["/testbed/pandas/core/array_algos/replace.py", 111, "compare_or_regex_search", "ValueError", "cd2e4cc77aca"], "occurrence": 1, "code": "tmp[mask] = result[mask]"}
+{"seq": 2, "site": ["/testbed/pandas/core/array_algos/replace.py", 111, "compare_or_regex_search", "ValueError", "cd2e4cc77aca"], "occurrence": 2, "code": "tmp = result"}
+{"seq": 3, "site": ["/testbed/pandas/core/array_algos/replace.py", 111, "compare_or_regex_search", "ValueError", "cd2e4cc77aca"], "occurrence": 3, "code": "tmp[mask] = result[mask]"}
+{"seq": 4, "site": ["/testbed/pandas/core/array_algos/replace.py", 111, "compare_or_regex_search", "ValueError", "cd2e4cc77aca"], "occurrence": 4, "code": "tmp[mask] = result[mask]"}

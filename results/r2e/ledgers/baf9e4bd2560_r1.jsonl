@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/pandas/core/groupby/generic.py", 763, "value_counts", "IndexError", "f3fa79cc2244"], "occurrence": 1, "code": "inc = np.ones(len(lab), dtype=bool)"}
+{"seq": 2, "site": ["/testbed/pandas/core/groupby/generic.py", 763, "value_counts", "IndexError", "f3fa79cc2244"], "occurrence": 2, "code": "inc = np.zeros(len(ids), dtype=bool)\ninc[idx] = True"}

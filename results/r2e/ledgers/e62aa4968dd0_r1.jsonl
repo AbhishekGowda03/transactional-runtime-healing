@@ -1,0 +1,4 @@
+{"seq": 1, "site": ["/testbed/numpy/core/_methods.py", 225, "_var", "AttributeError", "57a37463091a"], "occurrence": 1, "code": "arrmean = arrmean / rcount"}
+{"seq": 2, "site": ["/testbed/numpy/core/_methods.py", 225, "_var", "AttributeError", "57a37463091a"], "occurrence": 2, "code": "arrmean = arrmean / rcount"}
+{"seq": 3, "site": ["/testbed/numpy/core/_methods.py", 225, "_var", "AttributeError", "57a37463091a"], "occurrence": 3, "code": "arrmean = arrmean / rcount"}
+{"seq": 4, "site": ["/testbed/numpy/core/_methods.py", 225, "_var", "AttributeError", "57a37463091a"], "occurrence": 4, "code": "arrmean = arrmean / rcount"}

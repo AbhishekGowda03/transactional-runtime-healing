@@ -1,0 +1,3 @@
+{"seq": 1, "site": ["/testbed/src/PIL/PngImagePlugin.py", 1223, "_save", "AttributeError", "d8852110cecf"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/src/PIL/Image.py", 2177, "save", "AttributeError", "d16738afae05"], "occurrence": 1, "code": null}
+{"seq": 3, "site": ["/testbed/src/PIL/Image.py", 2176, "save", "AttributeError", "8009095efe62"], "occurrence": 1, "code": "save_handler(self, fp.buffer, filename)"}

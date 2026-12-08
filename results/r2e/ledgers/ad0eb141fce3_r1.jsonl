@@ -1,0 +1,4 @@
+{"seq": 1, "site": ["/testbed/pandas/core/frame.py", 7952, "_align_for_op", "TypeError", "1614042ea9f2"], "occurrence": 1, "code": "_eh_cond = False"}
+{"seq": 2, "site": ["/testbed/pandas/core/frame.py", 7949, "_align_for_op", "ValueError", "706542b75f5e"], "occurrence": 1, "code": "axis = 1\nleft, right = left.align(right, join=\"outer\", axis=axis, level=level, copy=False)\nright = left._maybe_align_series_as_frame(right, axis)"}
+{"seq": 3, "site": ["/testbed/pandas/core/frame.py", 7952, "_align_for_op", "TypeError", "1614042ea9f2"], "occurrence": 2, "code": "_eh_cond = False"}
+{"seq": 4, "site": ["/testbed/pandas/core/frame.py", 7949, "_align_for_op", "ValueError", "706542b75f5e"], "occurrence": 2, "code": "axis = 1\nleft, right = left.align(right, join=\"outer\", axis=axis, level=level, copy=False)\nright = left._maybe_align_series_as_frame(right, axis)"}

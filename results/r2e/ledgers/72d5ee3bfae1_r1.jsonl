@@ -1,0 +1,3 @@
+{"seq": 1, "site": ["/testbed/src/PIL/ImageFile.py", 225, "load", "ValueError", "a0fa2739596d"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/src/PIL/ImageFile.py", 224, "load", "ValueError", "d31e0ff43fb2"], "occurrence": 1, "code": "self.fp = open(self.filename, \"rb\")\nself.fp.seek(offset)\ndecoder.setimage(self.im, extents)\nb = prefix\nwhile True:\n    s = self.fp.read(self.decodermaxblock)\n    if not s:\n        break\n    b += s\n    n, err_code = decoder.decode(b)\n    if n < 0:\n        break\n    b = b[n:]"}
+{"seq": 3, "site": ["/testbed/src/PIL/ImageFile.py", 225, "load", "ValueError", "a0fa2739596d"], "occurrence": 2, "code": "self.fp = open(self.filename, \"rb\")\nseek = self.fp.seek\nread = self.fp.read"}

@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/scrapy/utils/datatypes.py", 229, "update", "ValueError", "85f4c64234e5"], "occurrence": 1, "code": "for k, v in seq.items():\n    dict.__setitem__(self, self.normkey(k), self.normvalue(v))"}
+{"seq": 2, "site": ["/testbed/scrapy/utils/datatypes.py", 229, "update", "ValueError", "85f4c64234e5"], "occurrence": 2, "code": "dict.update(self, ((self.normkey(k), self.normvalue(v)) for k, v in seq.items()))"}

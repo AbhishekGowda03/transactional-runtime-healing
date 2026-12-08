@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/src/PIL/PngImagePlugin.py", 1053, "_write_multiple_frames", "IndexError", "339739cb42fd"], "occurrence": 1, "code": "base_im = previous[\"im\"]"}

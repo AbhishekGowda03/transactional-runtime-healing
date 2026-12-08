@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/numpy/lib/function_base.py", 2293, "__init__", "AttributeError", "6c572d8f0e4c"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/numpy/lib/function_base.py", 2292, "__init__", "AttributeError", "22d91ac6285e"], "occurrence": 1, "code": "self.__name__ = getattr(pyfunc, \"__name__\", type(pyfunc).__name__)"}

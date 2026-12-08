@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/pandas/core/algorithms.py", 150, "_ensure_data", "ValueError", "b84b7754ef3a"], "occurrence": 1, "code": "_eh_rtn = np.asarray(values)"}
+{"seq": 2, "site": ["/testbed/pandas/core/algorithms.py", 150, "_ensure_data", "ValueError", "b84b7754ef3a"], "occurrence": 2, "code": "_eh_rtn = np.asarray(values)"}

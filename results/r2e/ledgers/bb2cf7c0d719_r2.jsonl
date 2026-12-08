@@ -1,0 +1,4 @@
+{"seq": 1, "site": ["/testbed/scrapy/exporters.py", 148, "_export_xml_field", "AttributeError", "758832453ced"], "occurrence": 1, "code": "self._xg_characters(str(serialized_value).encode(self.encoding))"}
+{"seq": 2, "site": ["/testbed/scrapy/exporters.py", 148, "_export_xml_field", "AttributeError", "758832453ced"], "occurrence": 2, "code": "self.xg.characters(str(serialized_value))"}
+{"seq": 3, "site": ["/testbed/scrapy/exporters.py", 148, "_export_xml_field", "AttributeError", "758832453ced"], "occurrence": 3, "code": "self._xg_characters(str(serialized_value).encode(self.encoding))"}
+{"seq": 4, "site": ["/testbed/scrapy/exporters.py", 148, "_export_xml_field", "AttributeError", "758832453ced"], "occurrence": 4, "code": "self._xg_characters(str(serialized_value).encode(self.encoding))"}

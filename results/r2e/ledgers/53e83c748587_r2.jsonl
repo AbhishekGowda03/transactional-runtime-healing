@@ -1,0 +1,8 @@
+{"seq": 1, "site": ["/testbed/pandas/core/algorithms.py", 1451, "take", "IndexError", "d23e01a2a2b3"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/pandas/core/algorithms.py", 1443, "take", "IndexError", "846ec3f8acd6"], "occurrence": 1, "code": null}
+{"seq": 3, "site": ["/testbed/pandas/core/arrays/masked.py", 516, "take", "IndexError", "268278b06e49"], "occurrence": 1, "code": null}
+{"seq": 4, "site": ["/testbed/pandas/core/reshape/reshape.py", 756, "_stack_multi_columns", "IndexError", "68d056115061"], "occurrence": 1, "code": "value_slice = subset.to_numpy().ravel()"}
+{"seq": 5, "site": ["/testbed/pandas/core/algorithms.py", 1451, "take", "IndexError", "d23e01a2a2b3"], "occurrence": 2, "code": "result = arr.take(indices % arr.shape[axis], axis=axis)"}
+{"seq": 6, "site": ["/testbed/pandas/core/algorithms.py", 1451, "take", "IndexError", "d23e01a2a2b3"], "occurrence": 3, "code": null}
+{"seq": 7, "site": ["/testbed/pandas/core/algorithms.py", 1443, "take", "IndexError", "846ec3f8acd6"], "occurrence": 2, "code": null}
+{"seq": 8, "site": ["/testbed/pandas/core/reshape/reshape.py", 756, "_stack_multi_columns", "IndexError", "68d056115061"], "occurrence": 2, "code": "value_slice = value_slice"}

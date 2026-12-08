@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/pandas/core/arrays/datetimes.py", 649, "astype", "TypeError", "7da820f4f8a3"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/pandas/core/arrays/datetimes.py", 643, "astype", "TypeError", "ab3d9131b8fc"], "occurrence": 1, "code": null}

@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/pandas/core/groupby/generic.py", 244, "aggregate", "TypeError", "0af352af1459"], "occurrence": 1, "code": "_eh_rtn = getattr(self, func)(*args)"}

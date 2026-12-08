@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/pandas/util/_decorators.py", 317, "wrapper", "TypeError", "78261aeca6ef"], "occurrence": 1, "code": "_eh_rtn = func(*args)"}
+{"seq": 2, "site": ["/testbed/pandas/util/_decorators.py", 317, "wrapper", "TypeError", "78261aeca6ef"], "occurrence": 2, "code": "_eh_rtn = func(*args)"}

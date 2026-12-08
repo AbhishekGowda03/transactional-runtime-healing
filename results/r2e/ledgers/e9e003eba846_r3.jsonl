@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/tornado/concurrent.py", 188, "run_callback", "ZeroDivisionError", "872a431f58c7"], "occurrence": 1, "code": "pass"}
+{"seq": 2, "site": ["/testbed/tornado/concurrent.py", 188, "run_callback", "TypeError", "872a431f58c7"], "occurrence": 1, "code": "callback()"}

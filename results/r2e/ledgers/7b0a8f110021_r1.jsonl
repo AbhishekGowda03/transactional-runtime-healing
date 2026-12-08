@@ -1,0 +1,77 @@
+{"seq": 1, "site": ["/testbed/pandas/core/generic.py", 3767, "xs", "KeyError", "5904a1d0d864"], "occurrence": 1, "code": "loc = 0"}
+{"seq": 2, "site": ["/testbed/pandas/core/indexing.py", 1124, "_get_label", "KeyError", "cddf296dc299"], "occurrence": 1, "code": null}
+{"seq": 3, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "KeyError", "940568dc177d"], "occurrence": 1, "code": null}
+{"seq": 4, "site": ["/testbed/pandas/core/indexing.py", 1110, "_getitem_tuple", "KeyError", "24277897a80a"], "occurrence": 1, "code": null}
+{"seq": 5, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 1, "code": "_eh_rtn = self.obj.iloc[key]"}
+{"seq": 6, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 1, "code": null}
+{"seq": 7, "site": ["/testbed/pandas/core/generic.py", 3767, "xs", "KeyError", "5904a1d0d864"], "occurrence": 2, "code": null}
+{"seq": 8, "site": ["/testbed/pandas/core/indexing.py", 1124, "_get_label", "KeyError", "cddf296dc299"], "occurrence": 2, "code": null}
+{"seq": 9, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "KeyError", "940568dc177d"], "occurrence": 2, "code": null}
+{"seq": 10, "site": ["/testbed/pandas/core/indexing.py", 1110, "_getitem_tuple", "KeyError", "24277897a80a"], "occurrence": 2, "code": null}
+{"seq": 11, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 2, "code": null}
+{"seq": 12, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 2, "code": "key = ([],) + key[1:]"}
+{"seq": 13, "site": ["/testbed/pandas/core/indexing.py", 1124, "_get_label", "KeyError", "cddf296dc299"], "occurrence": 3, "code": null}
+{"seq": 14, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "KeyError", "940568dc177d"], "occurrence": 3, "code": null}
+{"seq": 15, "site": ["/testbed/pandas/core/indexing.py", 1110, "_getitem_tuple", "KeyError", "24277897a80a"], "occurrence": 3, "code": null}
+{"seq": 16, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 3, "code": null}
+{"seq": 17, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 3, "code": null}
+{"seq": 18, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 4, "code": null}
+{"seq": 19, "site": ["/testbed/pandas/core/generic.py", 3767, "xs", "KeyError", "5904a1d0d864"], "occurrence": 3, "code": "loc = np.array([], dtype=np.intp)"}
+{"seq": 20, "site": ["/testbed/pandas/core/indexing.py", 1124, "_get_label", "UnboundLocalError", "cddf296dc299"], "occurrence": 1, "code": "_eh_rtn = self.obj.iloc[self.obj.index.get_loc(label)]"}
+{"seq": 21, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 1, "code": "_eh_rtn = None"}
+{"seq": 22, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 2, "code": "_eh_rtn = None"}
+{"seq": 23, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 3, "code": "_eh_rtn = None"}
+{"seq": 24, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 4, "code": "_eh_rtn = self._getitem_tuple_same_dim(tup)"}
+{"seq": 25, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 4, "code": null}
+{"seq": 26, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 5, "code": null}
+{"seq": 27, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 5, "code": "_eh_rtn = self._getitem_tuple_same_dim(tup)"}
+{"seq": 28, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 5, "code": null}
+{"seq": 29, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 6, "code": null}
+{"seq": 30, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 6, "code": "_eh_rtn = self._getitem_tuple_same_dim(tup)"}
+{"seq": 31, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 6, "code": null}
+{"seq": 32, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 7, "code": null}
+{"seq": 33, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 7, "code": "_eh_rtn = (self._has_valid_tuple(tup), self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup))[1]"}
+{"seq": 34, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 7, "code": "_eh_rtn = self.obj.take(key[0], axis=self.axis or 0)"}
+{"seq": 35, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 8, "code": "_eh_rtn = (self._has_valid_tuple(tup), self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup))[1]"}
+{"seq": 36, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 8, "code": "_eh_rtn = self.obj.take(key[0], axis=self.axis or 0)"}
+{"seq": 37, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 9, "code": "_eh_rtn = (self._has_valid_tuple(tup), self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup))[1]"}
+{"seq": 38, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 9, "code": "_eh_rtn = self.obj.take(key[0], axis=self.axis or 0)"}
+{"seq": 39, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 10, "code": "_eh_rtn = self._getitem_tuple_same_dim(tup)"}
+{"seq": 40, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 10, "code": "_eh_rtn = self.obj.iloc[[], :]"}
+{"seq": 41, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 11, "code": "_eh_rtn = self._getitem_tuple_same_dim(tup)"}
+{"seq": 42, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 11, "code": "_eh_rtn = self.obj.iloc[[], :]"}
+{"seq": 43, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 12, "code": "_eh_rtn = self._getitem_tuple_same_dim(tup)"}
+{"seq": 44, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 12, "code": "_eh_rtn = self.obj.iloc[[], :]"}
+{"seq": 45, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 13, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 46, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 13, "code": "_eh_rtn = self.obj.iloc[:, self.obj.columns.get_indexer_for([x for x in key[1] if x in self.obj.columns])]"}
+{"seq": 47, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 14, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 48, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 14, "code": "_eh_rtn = self.obj.iloc[:, self.obj.columns.get_indexer_for([x for x in key[1] if x in self.obj.columns])]"}
+{"seq": 49, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 15, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 50, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 15, "code": "_eh_rtn = self.obj.iloc[:, self.obj.columns.get_indexer_for([x for x in key[1] if x in self.obj.columns])]"}
+{"seq": 51, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 16, "code": "_eh_rtn = (self._has_valid_tuple(tup), self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup))[1]"}
+{"seq": 52, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 16, "code": null}
+{"seq": 53, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 8, "code": null}
+{"seq": 54, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 17, "code": "_eh_rtn = (self._has_valid_tuple(tup), self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup))[1]"}
+{"seq": 55, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 17, "code": null}
+{"seq": 56, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 9, "code": null}
+{"seq": 57, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 18, "code": "_eh_rtn = (self._has_valid_tuple(tup), self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup))[1]"}
+{"seq": 58, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 18, "code": null}
+{"seq": 59, "site": ["/testbed/pandas/core/indexing.py", 931, "__getitem__", "KeyError", "008cf368519a"], "occurrence": 10, "code": null}
+{"seq": 60, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 19, "code": "_eh_rtn = None"}
+{"seq": 61, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 20, "code": "_eh_rtn = self._getitem_tuple_same_dim(tup)"}
+{"seq": 62, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 19, "code": "_eh_rtn = self.obj.iloc[key]"}
+{"seq": 63, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 21, "code": "_eh_rtn = (self._has_valid_tuple(tup), self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup))[1]"}
+{"seq": 64, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 20, "code": "_eh_rtn = self.obj.iloc[key[0]]"}
+{"seq": 65, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 22, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 66, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 21, "code": "_eh_rtn = self._getitem_tuple(( [label for label in key[0] if label in self.obj.axes[0]], *key[1:] ))"}
+{"seq": 67, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 23, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 68, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 22, "code": "_eh_rtn = self._getitem_tuple(( [label for label in key[0] if label in self.obj.axes[0]], *key[1:] ))"}
+{"seq": 69, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 24, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 70, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 23, "code": "_eh_rtn = self._getitem_tuple(( [label for label in key[0] if label in self.obj.axes[0]], *key[1:] ))"}
+{"seq": 71, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 25, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 72, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 24, "code": "_eh_rtn = self._getitem_axis([x for x in key[0] if x in self.obj.index], axis=0)"}
+{"seq": 73, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 26, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 74, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 25, "code": "_eh_rtn = self._getitem_axis([x for x in key[0] if x in self.obj.index], axis=0)"}
+{"seq": 75, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 27, "code": "self._has_valid_tuple(tup)\n_eh_rtn = self._multi_take(tup) if self._multi_take_opportunity(tup) else self._getitem_tuple_same_dim(tup)"}
+{"seq": 76, "site": ["/testbed/pandas/core/indexing.py", 936, "__getitem__", "KeyError", "cfa818c8367b"], "occurrence": 26, "code": "_eh_rtn = self._getitem_axis([x for x in key[0] if x in self.obj.index], axis=0)"}
+{"seq": 77, "site": ["/testbed/pandas/core/indexing.py", 1111, "_getitem_tuple", "IndexingError", "940568dc177d"], "occurrence": 28, "code": "_eh_rtn = None"}
