@@ -90,3 +90,25 @@ def test_code_version_reports_commit_and_dirty_src(tmp_path):
     (tmp_path / "notes.txt").write_text("outside src")      # only src/ counts
     assert R.code_version(str(tmp_path))["dirty_src"] is False
     assert R.code_version(str(tmp_path / "nothing-here")) == {"commit": None, "dirty_src": None}
+
+def test_archive_ledger_writes_an_empty_ledger_when_plain_asked_for_no_repair(tmp_path):
+    out = tmp_path / "plain" / "out"
+    out.mkdir(parents=True)                          # the plain run happened, but repairs.jsonl was never written
+    dest = tmp_path / "ledgers"
+    target = R.archive_ledger(str(out), "abcdef0123456789", 1, str(dest))
+    assert target and os.path.getsize(target) == 0
+    assert R.archive_ledger(str(tmp_path / "nope" / "out"), "abcdef0123456789", 1, str(dest)) is None
+
+
+def test_replay_after_a_plain_run_without_repairs_is_an_empty_ledger_not_an_error(captured, tmp_path):
+    a = args(tmp_path, repair_replay=True)
+    (tmp_path / "work" / "abcdef012345_plain_r2" / "out").mkdir(parents=True)   # plain ran, no ledger file
+    text, code, *_ = R.run_container(ROW, "full", a, None)
+    assert "TXH_NO_LEDGER" not in text and "cmd" in captured
+    assert (tmp_path / "work" / "abcdef012345_plain_r2" / "out" / "repairs.jsonl").stat().st_size == 0
+
+
+def test_replay_when_plain_never_ran_is_still_an_error(captured, tmp_path):
+    a = args(tmp_path, repair_replay=True)
+    text, code, *_ = R.run_container(ROW, "full", a, None)
+    assert code == -1 and "TXH_NO_LEDGER" in text and "cmd" not in captured

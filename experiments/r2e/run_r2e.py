@@ -224,7 +224,13 @@ def archive_ledger(out, commit, run_id, dest):
     """Copy the repairs a plain run recorded to <dest>/<commit12>_r<run>.jsonl (kept with the results)."""
     src = os.path.join(out, "repairs.jsonl")
     if not os.path.isfile(src):
-        return None
+        if not os.path.isdir(out):
+            return None                              # the plain run did not happen at all
+        # the plain run happened but asked for no repair: the ledger exists and is empty
+        os.makedirs(dest, exist_ok=True)
+        target = os.path.join(dest, ledger_name(commit, run_id))
+        open(target, "w").close()
+        return target
     os.makedirs(dest, exist_ok=True)
     target = os.path.join(dest, ledger_name(commit, run_id))
     shutil.copyfile(src, target)
@@ -292,6 +298,8 @@ def run_container(row, setting, a, sites):
             ledger = os.path.join(os.path.abspath(ledger_dir), ledger_file)
         else:
             ledger = os.path.join(a.workdir, f"{commit[:12]}_plain{run_tag}", "out", "repairs.jsonl")
+        if not os.path.isfile(ledger) and ledger_dir is None and os.path.isdir(os.path.dirname(ledger)):
+            open(ledger, "w").close()                 # plain ran and asked for no repair: empty ledger, not an error
         if not os.path.isfile(ledger):
             text = f"TXH_NO_LEDGER: no recorded repairs at {ledger}"
             with open(os.path.join(folder, "pytest.txt"), "w") as f:

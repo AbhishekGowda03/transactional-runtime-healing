@@ -13,7 +13,10 @@ from convert_run import convert
 
 
 def sh(*cmd):
-    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"{' '.join(cmd)} failed: {r.stderr.strip()[-400:]}")
+    return r.stdout.strip()
 
 
 def prepare_source(work, task, commit12):
@@ -29,8 +32,15 @@ def prepare_source(work, task, commit12):
     finally:
         sh("docker", "rm", c)
     shutil.rmtree(os.path.join(d, "repo", ".venv"), ignore_errors=True)   # our test environment, not source
-    head = sh("git", "-C", os.path.join(d, "repo"), "rev-parse", "HEAD")
-    status = "verified_modified" if head == task["base_commit"] else "commit_mismatch_modified"
+    n_py = sum(f.endswith(".py") for _, _, fs in os.walk(os.path.join(d, "repo")) for f in fs)
+    if n_py < 10:                                     # an incomplete copy must not be analysed
+        shutil.rmtree(d, ignore_errors=True)
+        raise RuntimeError(f"copied source has only {n_py} python files")
+    try:
+        head = sh("git", "-C", os.path.join(d, "repo"), "rev-parse", "HEAD")
+        status = "verified_modified" if head == task["base_commit"] else "commit_mismatch_modified"
+    except RuntimeError:                              # image without a .git folder: source files are what matters
+        head, status = "unknown", "no_git_modified"
     json.dump(dict(repository=task["repo"], expected_commit=task["base_commit"], verified_commit=head,
                    source_status=status, source_id=f"hg{commit12[:6]}", source_path="repo",
                    docker_image=task["image"], docker_workdir="/testbed"), open(meta, "w"))
@@ -60,14 +70,20 @@ def main():
     if a.max_tasks:
         chosen = chosen[:a.max_tasks]
     ids = []
+    skipped = []
     for commit12, t, log in chosen:
-        d, st = prepare_source(work, t, commit12)
+        try:
+            d, st = prepare_source(work, t, commit12)
+        except RuntimeError as e:          # one broken image must not stop the batch
+            print(f"{t['repo']:8} {commit12} SKIPPED: {e}", flush=True)
+            skipped.append(commit12)
+            continue
         stats = convert(log, os.path.join(work, "converted", t["instance_id"]), t["instance_id"])
         ids.append(t["instance_id"])
         print(f"{t['repo']:8} {commit12} source {st:24} repairs {stats['committed']}/{stats['attempts']}", flush=True)
     name = a.name or a.group.replace(",", "_")
     open(os.path.join(work, f"ids_{name}.txt"), "w").write("\n".join(ids) + "\n")
-    print(f"{len(ids)} tasks -> {work}/ids_{name}.txt")
+    print(f"{len(ids)} tasks -> {work}/ids_{name}.txt; skipped {len(skipped)}: {skipped}")
 
 
 if __name__ == "__main__":
