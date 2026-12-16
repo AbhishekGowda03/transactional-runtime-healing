@@ -49,7 +49,7 @@ def main():
             k, occ = order[i]
             sg = pt["static_guard"]
             row = dict(repo=t["repo"], commit=commit12, point=pt["heal_point_id"], site=f"{k[0]}:{k[1]}", function=k[2],
-                       healguard_static=sg.get("decision"), hg_known=sg.get("analysis_known"), hg_reason=sg.get("reason"))
+                       healguard_static=sg.get("decision") or "not_evaluated", hg_known=sg.get("analysis_known") if sg.get("analysis_known") is not None else "", hg_reason=sg.get("reason") or "")
             for s in SETTINGS:
                 o = other[s]
                 rec = None if o is None else o.get((k, occ))
