@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/widgets.py", 1747, "connect", "AttributeError", "5a769fe6b413"], "occurrence": 1, "code": "self._cidmotion = None\nif self.canvas is None and getattr(self, \"axes\", None):\n    self.canvas = self.axes[0].figure.canvas"}

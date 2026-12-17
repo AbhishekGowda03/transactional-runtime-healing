@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/astropy/utils/masked/function_helpers.py", 894, "__call__", "ValueError", "8ebf7a753e90"], "occurrence": 1, "code": "x = type(\"MaskProxy\", (), {})()\nx.mask = bool(__import__(\"numpy\").any(locals().get(\"x\").mask))"}

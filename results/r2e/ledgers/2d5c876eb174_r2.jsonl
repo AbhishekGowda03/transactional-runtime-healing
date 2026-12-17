@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/app/lib/ansible/module_utils/parsing/convert_bool.py", 23, "boolean", "TypeError", "dfdf264e6b16"], "occurrence": 1, "code": "_eh_cond = False"}
+{"seq": 2, "site": ["/app/lib/ansible/module_utils/parsing/convert_bool.py", 23, "boolean", "TypeError", "479816302813"], "occurrence": 1, "code": "return False"}

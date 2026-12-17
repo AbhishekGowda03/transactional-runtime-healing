@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/requests/packages/urllib3/filepost.py", 90, "encode_multipart_formdata", "TypeError", "6e84cadbcf85"], "occurrence": 1, "code": "body.write(str(data).encode())"}

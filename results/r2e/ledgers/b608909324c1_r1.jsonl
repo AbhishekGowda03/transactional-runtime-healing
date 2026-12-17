@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/app/lib/ansible/plugins/connection/psrp.py", 764, "_build_kwargs", "NameError", "befea62a1e6c"], "occurrence": 1, "code": "auth_kwarg = []"}

@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/legend_handler.py", 779, "first_color", "AttributeError", "72a91405a22c"], "occurrence": 1, "code": "_eh_cond = False"}
+{"seq": 2, "site": ["/testbed/lib/matplotlib/legend_handler.py", 779, "first_color", "AttributeError", "72a91405a22c"], "occurrence": 2, "code": "_eh_cond = False"}

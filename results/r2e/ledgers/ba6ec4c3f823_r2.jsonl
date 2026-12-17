@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/_layoutgrid.py", 172, "add_child", "IndexError", "577869046ee7"], "occurrence": 1, "code": "self.children[i.start:i.stop, j.start:j.stop] = child"}

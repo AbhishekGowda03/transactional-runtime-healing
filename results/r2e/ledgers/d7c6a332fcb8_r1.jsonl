@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/cbook/__init__.py", 2168, "_g_sig_digits", "ValueError", "7daeca2b91b4"], "occurrence": 1, "code": "_eh_rtn = max(0, (math.floor(math.log10(abs(value))) + 1 if value else 1) - math.floor(math.log10(abs(delta)))) if math.isfinite(value) else 0"}

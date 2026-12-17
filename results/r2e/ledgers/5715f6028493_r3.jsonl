@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/seaborn/_core/scales.py", 351, "_setup", "TypeError", "ba51217ac7a2"], "occurrence": 1, "code": "a = float(a)\nb = float(forward(vmax)) - a"}

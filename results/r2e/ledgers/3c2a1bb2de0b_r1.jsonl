@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/backends/backend_mixed.py", 97, "stop_rasterizing", "AttributeError", "21c748697fba"], "occurrence": 1, "code": "img = np.empty((0, 0, 4), dtype=np.uint8)"}

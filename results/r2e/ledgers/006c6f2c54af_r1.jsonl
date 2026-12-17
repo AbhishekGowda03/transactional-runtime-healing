@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/collections.py", 1591, "set_positions", "TypeError", "2e48795ad13e"], "occurrence": 1, "code": "converted = self.convert_xunits(positions) if self.is_horizontal() else self.convert_yunits(positions)\nsegments[:, :, pos_idx] = np.sort(converted)[:, None]"}

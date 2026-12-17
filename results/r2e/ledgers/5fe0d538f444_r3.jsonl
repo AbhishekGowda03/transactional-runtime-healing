@@ -1,0 +1,22 @@
+{"seq": 1, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "ParseError", "863d31e2c1b9"], "occurrence": 1, "code": "f.seek(0)\nsh = get_rodata_header(f)"}
+{"seq": 2, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "ParseError", "863d31e2c1b9"], "occurrence": 2, "code": "from types import SimpleNamespace\nsh = SimpleNamespace(offset=0, size=len(f.getbuffer()))"}
+{"seq": 3, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 1, "code": null}
+{"seq": 4, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 1, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 5, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 2, "code": null}
+{"seq": 6, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 2, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 7, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 3, "code": null}
+{"seq": 8, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 3, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 9, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 4, "code": null}
+{"seq": 10, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 4, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 11, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 5, "code": null}
+{"seq": 12, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 5, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 13, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 6, "code": null}
+{"seq": 14, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 6, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 15, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 7, "code": null}
+{"seq": 16, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 7, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 17, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 8, "code": null}
+{"seq": 18, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 8, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 19, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 9, "code": null}
+{"seq": 20, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 9, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}
+{"seq": 21, "site": ["/app/qutebrowser/misc/elf.py", 228, "get_rodata_header", "OverflowError", "d2fb1c3c05d5"], "occurrence": 10, "code": null}
+{"seq": 22, "site": ["/app/qutebrowser/misc/elf.py", 278, "_parse_from_file", "OverflowError", "863d31e2c1b9"], "occurrence": 10, "code": "sh = type(\"SectionHeader\", (), {\"offset\": 0, \"size\": 0})()"}

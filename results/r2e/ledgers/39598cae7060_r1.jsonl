@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/table.py", 598, "_update_positions", "TypeError", "c47a99314e9f"], "occurrence": 1, "code": "rl, rb, rw, rh = self._bbox.bounds"}

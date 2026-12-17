@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/astropy/table/serialize.py", 346, "_construct_mixin_from_columns", "TypeError", "0f2416d15119"], "occurrence": 1, "code": "out_name = f'{new_name}.{name}'\n_construct_mixin_from_columns(out_name, val, out)\ndata_attrs_map[out_name] = name"}
+{"seq": 2, "site": ["/testbed/astropy/table/serialize.py", 398, "_construct_mixins_from_columns", "ValueError", "9fd6c3facc82"], "occurrence": 1, "code": "pass"}

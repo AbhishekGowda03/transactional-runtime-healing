@@ -1,0 +1,6 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/backends/backend_ps.py", 673, "draw_text", "TypeError", "05d2ec0cc0b4"], "occurrence": 1, "code": "ps_name, xs_names = \"\", []"}
+{"seq": 2, "site": ["/testbed/lib/matplotlib/backends/backend_ps.py", 673, "draw_text", "TypeError", "05d2ec0cc0b4"], "occurrence": 2, "code": "ps_name = font.postscript_name.encode(\"ascii\", \"replace\").decode(\"ascii\")\nxs_names = []"}
+{"seq": 3, "site": ["/testbed/lib/matplotlib/backends/backend_ps.py", 673, "draw_text", "TypeError", "05d2ec0cc0b4"], "occurrence": 3, "code": "ps_name, xs_names = \"\", []"}
+{"seq": 4, "site": ["/testbed/lib/matplotlib/backends/backend_ps.py", 673, "draw_text", "TypeError", "05d2ec0cc0b4"], "occurrence": 4, "code": "ps_name, xs_names = \"\", []"}
+{"seq": 5, "site": ["/testbed/lib/matplotlib/backends/backend_ps.py", 673, "draw_text", "TypeError", "05d2ec0cc0b4"], "occurrence": 5, "code": "ps_name = font.postscript_name.encode(\"ascii\", \"replace\").decode(\"ascii\")\nxs_names = []"}
+{"seq": 6, "site": ["/testbed/lib/matplotlib/backends/backend_ps.py", 673, "draw_text", "TypeError", "05d2ec0cc0b4"], "occurrence": 6, "code": "ps_name, xs_names = \"\", []"}

@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/app/lib/ansible/plugins/shell/powershell.py", 54, "_parse_clixml", "AttributeError", "7a6e60b33a38"], "occurrence": 1, "code": "lines.extend((e.text or '').replace('_x000D__x000A_', '') for e in strings if e.attrib.get('S') == stream)"}

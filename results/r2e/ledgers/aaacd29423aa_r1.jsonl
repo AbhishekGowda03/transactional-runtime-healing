@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/widgets.py", 1747, "connect", "AttributeError", "5a769fe6b413"], "occurrence": 1, "code": "self.canvas = self.axes[0].figure.canvas\nself._cidmotion = self.canvas.mpl_connect('motion_notify_event', self.onmove)"}

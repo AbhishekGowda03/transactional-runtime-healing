@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/astropy/utils/masked/function_helpers.py", 894, "__call__", "ValueError", "8ebf7a753e90"], "occurrence": 1, "code": null}
+{"seq": 2, "site": ["/testbed/astropy/utils/masked/function_helpers.py", 891, "__call__", "ValueError", "2e2b3dc9d069"], "occurrence": 1, "code": "string = self.format_function(x.unmasked[()])\nif x.mask.any():\n    n = min(3, max(1, len(string)))\n    _eh_rtn = ' ' * (len(string) - n) + '\\u2014' * n\nelse:\n    _eh_rtn = string"}

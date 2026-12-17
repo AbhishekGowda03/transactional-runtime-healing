@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/pyplot.py", 778, "figure", "TypeError", "7c75fe83324d"], "occurrence": 1, "code": "num = next_num"}

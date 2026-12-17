@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/app/openlibrary/catalog/merge/merge_marc.py", 147, "compare_author_fields", "KeyError", "7ff103000c4c"], "occurrence": 1, "code": "_eh_cond = False"}
+{"seq": 2, "site": ["/app/openlibrary/catalog/merge/merge_marc.py", 147, "compare_author_fields", "KeyError", "7ff103000c4c"], "occurrence": 2, "code": "_eh_cond = False"}

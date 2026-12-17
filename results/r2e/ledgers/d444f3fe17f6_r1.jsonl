@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/requests/cookies.py", 421, "cookiejar_from_dict", "TypeError", "5cda5b3534a6"], "occurrence": 1, "code": "cookiejar.set_cookie(name)"}

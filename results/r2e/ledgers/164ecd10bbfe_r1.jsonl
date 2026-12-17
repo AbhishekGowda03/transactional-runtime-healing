@@ -1,0 +1,1 @@
+{"seq": 1, "site": ["/testbed/requests/utils.py", 700, "to_native_string", "UnicodeDecodeError", "ddde9e1aeb5b"], "occurrence": 1, "code": "out = string.decode('utf-8')"}

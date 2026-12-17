@@ -1,0 +1,2 @@
+{"seq": 1, "site": ["/testbed/lib/matplotlib/offsetbox.py", 398, "get_window_extent", "AttributeError", "80982f2ff4b1"], "occurrence": 1, "code": "renderer = self.axes.figure._get_renderer()"}
+{"seq": 2, "site": ["/testbed/lib/matplotlib/_tight_bbox.py", 28, "adjust_bbox", "AttributeError", "18ada8e30947"], "occurrence": 1, "code": "ax.apply_aspect(locator(ax, fig.canvas.get_renderer()))"}
