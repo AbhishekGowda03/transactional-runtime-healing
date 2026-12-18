@@ -1,0 +1,5 @@
+{"event": "mem", "where": "child_start", "Rss": 4385596, "Pss": 2193291, "Shared_Clean": 4360, "Shared_Dirty": 4379944, "Private_Clean": 0, "Private_Dirty": 1292, "pid": 56}
+{"event": "mem", "where": "child_commit", "Rss": 4390172, "Pss": 2197748, "Shared_Clean": 8888, "Shared_Dirty": 4375608, "Private_Clean": 12, "Private_Dirty": 5664, "pid": 56}
+{"event": "mem", "where": "child_start", "Rss": 4385124, "Pss": 1464027, "Shared_Clean": 3724, "Shared_Dirty": 4380228, "Private_Clean": 0, "Private_Dirty": 1172, "pid": 57}
+{"event": "mem", "where": "child_commit", "Rss": 4389536, "Pss": 1467528, "Shared_Clean": 8120, "Shared_Dirty": 4376180, "Private_Clean": 0, "Private_Dirty": 5236, "pid": 57}
+{"event": "session_end", "rss_self_mib": 4290.890625, "rss_children_mib": 0.0, "pid": 57}

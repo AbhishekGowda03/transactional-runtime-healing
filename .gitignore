@@ -180,3 +180,6 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 results/smoke/
+
+# raw heal logs of the overhead probe (up to 750 MB each; summary in results/runtime/probe_rows.jsonl)
+results/runtime/probe/*/heal.jsonl

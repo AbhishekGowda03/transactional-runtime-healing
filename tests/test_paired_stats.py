@@ -70,3 +70,15 @@ def test_subset_of_tasks_with_a_repair_request():
     o = PS.analyse(rows)
     assert o["subsets"]["all tasks"]["full"]["tasks"] == 2
     assert o["subsets"]["tasks with a repair request"]["full"]["tasks"] == 1
+
+
+def test_strict_pass_rate_counts_a_run_that_breaks_other_tests_as_not_passed():
+    # target passes in every run, but plain and full both fail 4 pass_to_pass tests (gold: 0) in task a
+    rows = task("a", {"plain": [P] * 3, "full": [P] * 3}, p2p={"plain": 4, "full": 4}) + task("b", {"plain": [P] * 3, "full": [P] * 3})
+    o = PS.analyse(rows)
+    assert o["subsets"]["all tasks"]["plain"]["passed_runs"] == 6          # the plain count still includes task a
+    st = o["strict"]["plain"]
+    assert (st["passed_runs"], st["runs"]) == (3, 6)                        # strict: only task b
+    f = o["strict"]["full"]
+    assert (f["better"], f["worse"], f["diff"]) == (0, 0, 0.0)              # identical in both settings
+    assert "strict pass rate" in PS.render(o)

@@ -1,0 +1,119 @@
+{"event": "mem", "where": "child_start", "Rss": 4385708, "Pss": 2193357, "Shared_Clean": 4512, "Shared_Dirty": 4379900, "Private_Clean": 0, "Private_Dirty": 1296, "pid": 56}
+{"event": "leaves", "ms": 1325.3120080044027, "roots": 2, "strings": 233, "truncated": true, "rss_mib": 4406.17578125, "pid": 56}
+{"event": "start", "ms": 1325.4764300072566, "rss_mib": 4406.17578125, "pid": 56}
+{"event": "mem", "where": "after_guard_start", "Rss": 4403200, "Pss": 2483986, "Shared_Clean": 6036, "Shared_Dirty": 3832060, "Private_Clean": 0, "Private_Dirty": 565104, "pid": 56}
+{"event": "leaves", "ms": 645.6842760089785, "roots": 3, "strings": 234, "truncated": true, "rss_mib": 4410.46484375, "pid": 56}
+{"event": "finish", "ms": 645.7937350205611, "tainted": 1, "rss_mib": 4410.46484375, "pid": 56}
+{"event": "mem", "where": "after_guard_finish", "Rss": 4398024, "Pss": 2478255, "Shared_Clean": 7332, "Shared_Dirty": 3831868, "Private_Clean": 0, "Private_Dirty": 558824, "pid": 56}
+{"event": "check", "ms": 0.020064006093889475, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.009287003194913268, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "mem", "where": "child_commit", "Rss": 4399892, "Pss": 2480466, "Shared_Clean": 9200, "Shared_Dirty": 3829292, "Private_Clean": 0, "Private_Dirty": 561400, "pid": 56}
+{"event": "check", "ms": 0.016148987924680114, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.010056013707071543, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.004128000000491738, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0034330005291849375, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.003608991391956806, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.003007997293025255, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.003016990376636386, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0031980162020772696, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.003221997758373618, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.002782006049528718, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.004108995199203491, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.003374996595084667, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0029189977794885635, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0031800009310245514, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0033919932320713997, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0028139911592006683, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0026930065359920263, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.005331006832420826, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0032449897844344378, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.004969013389199972, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.002763001248240471, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.006999995093792677, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0037159770727157593, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.009234005119651556, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.00765398726798594, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.005231006070971489, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0029339862521737814, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0043339969124644995, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.0029460061341524124, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "check", "ms": 0.00635298783890903, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 56}
+{"event": "mem", "where": "child_start", "Rss": 4394544, "Pss": 1559701, "Shared_Clean": 3852, "Shared_Dirty": 4389480, "Private_Clean": 0, "Private_Dirty": 1212, "pid": 57}
+{"event": "check", "ms": 0.07398298475891352, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.01421102206222713, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.004161003744229674, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.005056004738435149, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.007984985131770372, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0030800001695752144, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "leaves", "ms": 11603.126861009514, "roots": 2, "strings": 235, "truncated": true, "rss_mib": 4410.80859375, "pid": 57}
+{"event": "start", "ms": 11603.262219985481, "rss_mib": 4410.80859375, "pid": 57}
+{"event": "mem", "where": "after_guard_start", "Rss": 4398988, "Pss": 3524348, "Shared_Clean": 7492, "Shared_Dirty": 1305544, "Private_Clean": 0, "Private_Dirty": 3085952, "pid": 57}
+{"event": "leaves", "ms": 702.7015159837902, "roots": 3, "strings": 234, "truncated": true, "rss_mib": 4411.625, "pid": 57}
+{"event": "finish", "ms": 702.818694000598, "tainted": 1, "rss_mib": 4411.625, "pid": 57}
+{"event": "mem", "where": "after_guard_finish", "Rss": 4400484, "Pss": 3525210, "Shared_Clean": 8468, "Shared_Dirty": 1305508, "Private_Clean": 0, "Private_Dirty": 3086508, "pid": 57}
+{"event": "check", "ms": 0.022288004402071238, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.01720301224850118, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "mem", "where": "child_commit", "Rss": 4402312, "Pss": 3526143, "Shared_Clean": 10552, "Shared_Dirty": 1304508, "Private_Clean": 0, "Private_Dirty": 3087252, "pid": 57}
+{"event": "check", "ms": 0.017618003766983747, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.01058701309375465, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.005125999450683594, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.004189001629129052, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0033650139812380075, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.008497998351231217, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0034999975468963385, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0028459762688726187, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0037919962778687477, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002802000381052494, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003341992851346731, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0028789800126105547, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0027850037440657616, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0035859993658959866, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003755005309358239, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003462017048150301, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003564986400306225, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.004565983545035124, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002755987225100398, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0047130160965025425, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0030400115065276623, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.005192996468394995, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002808024873957038, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.006304006092250347, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003548018867149949, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.006383022991940379, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.00440501025877893, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.004014000296592712, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.005674985004588962, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003351975465193391, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.010602001566439867, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003028020728379488, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.005973997758701444, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003368011675775051, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0048549845814704895, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0031449890229851007, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0028790091164410114, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002582004526630044, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0028170179575681686, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0026139896363019943, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002488988684490323, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0025570043362677097, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.003945984644815326, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002968998160213232, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002988992491737008, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0026579946279525757, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002876011421903968, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002562010195106268, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.002342014340683818, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0022599997464567423, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0037940044421702623, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0025729823391884565, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0047000066842883825, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0026980123948305845, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.006443995516747236, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.004116998752579093, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0035920238588005304, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.006476009730249643, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0034250260796397924, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0054130214266479015, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "check", "ms": 0.0029949878808110952, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}
+{"event": "session_end", "rss_self_mib": 4411.625, "rss_children_mib": 0.0, "pid": 57}
+{"event": "check", "ms": 0.012024014722555876, "audit": "open", "phase": "continuation", "tainted": 1, "blocked": false, "pid": 57}

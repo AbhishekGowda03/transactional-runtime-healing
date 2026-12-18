@@ -26,3 +26,14 @@ Paired comparison against plain: 65 of 65 tasks used (unit = task; 3 runs per ta
 | plain+guard | 0 | 0 |
 | fork-only | 0 | 0 |
 | full | 0 | 0 |
+
+### strict pass rate (target tests pass AND no more pass_to_pass failures than the gold run)
+
+| setting | tasks | strictly passed runs | tasks better / worse than baseline | sign test p | mean diff (95% bootstrap CI) |
+|---|---|---|---|---|---|
+| plain | 65 | 85/195 | 0 / 0 | 1.000 | +0.000 [+0.000, +0.000] |
+| plain+guard | 65 | 82/195 | 0 / 1 | 1.000 | -0.015 [-0.046, +0.000] |
+| fork-only | 65 | 85/195 | 0 / 0 | 1.000 | +0.000 [+0.000, +0.000] |
+| full | 65 | 82/195 | 0 / 1 | 1.000 | -0.015 [-0.046, +0.000] |
+
+Reading: 0 tasks better and 0 worse means no difference was observed in these tasks. The interval says how large a difference the data cannot exclude; it is not a proof that the settings are equivalent.

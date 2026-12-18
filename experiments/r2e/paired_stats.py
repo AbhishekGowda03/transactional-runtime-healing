@@ -73,6 +73,17 @@ def analyse(rows, baseline="plain", include_unpaired=False):
                           p=sign_test(better, worse), diff=(sum(diffs) / len(diffs)) if diffs else float("nan"), lo=lo, hi=hi)
         out["subsets"][name] = res
     p2p = lambda x: x["counts"].get("P2P_FAILED", 0)
+    # strict pass: the target tests pass AND the run fails no more pass_to_pass tests than the gold run
+    strict_ok = lambda t, x: x["outcome"] == "PASSED" and p2p(x) <= p2p(gold[t])
+    srate = lambda t, s: sum(strict_ok(t, x) for x in by[t][s]) / len(by[t][s])
+    out["strict"] = {}
+    for s in settings:
+        diffs = [srate(t, s) - srate(t, baseline) for t in used]
+        better, worse = sum(d > 0 for d in diffs), sum(d < 0 for d in diffs)
+        lo, hi = bootstrap_ci(diffs)
+        out["strict"][s] = dict(tasks=len(used), passed_runs=sum(strict_ok(t, x) for t in used for x in by[t][s]),
+                                runs=sum(len(by[t][s]) for t in used), better=better, worse=worse,
+                                p=sign_test(better, worse), diff=(sum(diffs) / len(diffs)) if diffs else float("nan"), lo=lo, hi=hi)
     for s in settings:
         regress = [(t, x["run"]) for t in used for x in by[t][s] if p2p(x) > p2p(gold[t])]
         out["p2p"][s] = dict(runs=len(regress), tasks=len({t for t, _ in regress}), which=regress)
@@ -92,6 +103,13 @@ def render(o):
     L += ["", "### pass_to_pass regressions (runs failing more pass_to_pass tests than the gold run)", "", "| setting | runs | tasks |", "|---|---|---|"]
     for s, r in o["p2p"].items():
         L.append(f"| {s} | {r['runs']} | {r['tasks']} |")
+    L += ["", "### strict pass rate (target tests pass AND no more pass_to_pass failures than the gold run)", "",
+          "| setting | tasks | strictly passed runs | tasks better / worse than baseline | sign test p | mean diff (95% bootstrap CI) |", "|---|---|---|---|---|---|"]
+    for s, r in o["strict"].items():
+        L.append(f"| {s} | {r['tasks']} | {r['passed_runs']}/{r['runs']} | {r['better']} / {r['worse']} | "
+                 f"{r['p']:.3f} | {r['diff']:+.3f} [{r['lo']:+.3f}, {r['hi']:+.3f}] |")
+    L += ["", "Reading: 0 tasks better and 0 worse means no difference was observed in these tasks. The interval says how large a "
+              "difference the data cannot exclude; it is not a proof that the settings are equivalent."]
     return "\n".join(L)
 
 

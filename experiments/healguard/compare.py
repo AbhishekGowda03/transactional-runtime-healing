@@ -12,6 +12,15 @@ AG, MD = "Healer", "glm-5-2-260617"
 SETTINGS = ("plain+guard", "full")
 
 
+def classify(decision, known):
+    """HealGuard's static 'allow' is only a proof when the analysis knew the answer; otherwise it is 'not proven'
+    and HealGuard leaves the decision to its dynamic part, which this study does not run. Unknown is reported as
+    unknown, never as allow."""
+    if decision == "allow":
+        return "allow_proven" if str(known) == "True" else "allow_not_proven"
+    return decision
+
+
 def read(path):
     return [json.loads(l) for l in open(path) if l.strip()] if os.path.isfile(path) else None
 
@@ -50,6 +59,7 @@ def main():
             sg = pt["static_guard"]
             row = dict(repo=t["repo"], commit=commit12, point=pt["heal_point_id"], site=f"{k[0]}:{k[1]}", function=k[2],
                        healguard_static=sg.get("decision") or "not_evaluated", hg_known=sg.get("analysis_known") if sg.get("analysis_known") is not None else "", hg_reason=sg.get("reason") or "")
+            row["healguard_class"] = classify(row["healguard_static"], row["hg_known"])
             for s in SETTINGS:
                 o = other[s]
                 rec = None if o is None else o.get((k, occ))
@@ -59,9 +69,10 @@ def main():
     with open(a.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
     print(len(rows), "repairs ->", a.out)
+    print("\nHealGuard static result:", dict(collections.Counter(r["healguard_class"] for r in rows)))
     for s in SETTINGS:
         print(f"\nHealGuard static vs {s}:")
-        for kk, v in sorted(collections.Counter((r["healguard_static"], r[s]) for r in rows).items()):
+        for kk, v in sorted(collections.Counter((r["healguard_class"], r[s]) for r in rows).items()):
             print("  ", kk, v)
 
 
