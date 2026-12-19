@@ -1,0 +1,319 @@
+{
+ "rule": "every (task, run) of the final replay runs (R2E and SWE, 3.9+ and 3.8) whose plain row has at least one attempt that was not committed; 3.7 excluded (no ledger)",
+ "runs": [
+  {
+   "tier": "R2E 3.8",
+   "repo": "pandas",
+   "commit": "52c9181de6c2",
+   "run": 2,
+   "source": "final_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 2,
+    "COMMITTED": 6
+   }
+  },
+  {
+   "tier": "R2E 3.8",
+   "repo": "pandas",
+   "commit": "52c9181de6c2",
+   "run": 3,
+   "source": "final_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 2,
+    "COMMITTED": 7
+   }
+  },
+  {
+   "tier": "R2E 3.8",
+   "repo": "pandas",
+   "commit": "7b0a8f110021",
+   "run": 1,
+   "source": "final_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 24,
+    "REJECTED_REPAIR_ERROR": 26
+   }
+  },
+  {
+   "tier": "R2E 3.8",
+   "repo": "pandas",
+   "commit": "7b0a8f110021",
+   "run": 2,
+   "source": "final_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 32,
+    "COMMITTED": 18
+   }
+  },
+  {
+   "tier": "R2E 3.8",
+   "repo": "pandas",
+   "commit": "7b0a8f110021",
+   "run": 3,
+   "source": "final_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 17,
+    "REJECTED_REPAIR_ERROR": 33
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "aiohttp",
+   "commit": "5a8d95b6bafe",
+   "run": 3,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 1,
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "numpy",
+   "commit": "28329b2aadf8",
+   "run": 3,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "numpy",
+   "commit": "3b89f5227e7d",
+   "run": 1,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 2,
+    "REJECTED_REPAIR_ERROR": 4
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "numpy",
+   "commit": "3b89f5227e7d",
+   "run": 2,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 4,
+    "COMMITTED": 2
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "numpy",
+   "commit": "3b89f5227e7d",
+   "run": 3,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 2,
+    "REJECTED_REPAIR_ERROR": 4
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "pandas",
+   "commit": "12c886a6a2af",
+   "run": 2,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 8,
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "pillow",
+   "commit": "1fd0411ee4c2",
+   "run": 2,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "pillow",
+   "commit": "1fd0411ee4c2",
+   "run": 3,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "pillow",
+   "commit": "9707d33ed979",
+   "run": 1,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "pillow",
+   "commit": "9707d33ed979",
+   "run": 2,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "pillow",
+   "commit": "9707d33ed979",
+   "run": 3,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "R2E 3.9+",
+   "repo": "scrapy",
+   "commit": "e044bfa60f07",
+   "run": 1,
+   "source": "final_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 10,
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "SWE 3.8",
+   "repo": "matplotlib",
+   "commit": "006c6f2c54af",
+   "run": 1,
+   "source": "final_swe_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "SWE 3.8",
+   "repo": "matplotlib",
+   "commit": "006c6f2c54af",
+   "run": 2,
+   "source": "final_swe_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "SWE 3.8",
+   "repo": "matplotlib",
+   "commit": "006c6f2c54af",
+   "run": 3,
+   "source": "final_swe_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 2,
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "SWE 3.8",
+   "repo": "qutebrowser",
+   "commit": "5fe0d538f444",
+   "run": 1,
+   "source": "final_swe_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 11,
+    "REJECTED_REPAIR_ERROR": 5
+   }
+  },
+  {
+   "tier": "SWE 3.8",
+   "repo": "qutebrowser",
+   "commit": "5fe0d538f444",
+   "run": 3,
+   "source": "final_swe_py38.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1,
+    "COMMITTED": 11
+   }
+  },
+  {
+   "tier": "SWE 3.9+",
+   "repo": "ansible",
+   "commit": "2d5c876eb174",
+   "run": 1,
+   "source": "final_swe_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 1,
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "SWE 3.9+",
+   "repo": "ansible",
+   "commit": "2d5c876eb174",
+   "run": 2,
+   "source": "final_swe_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 1,
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "SWE 3.9+",
+   "repo": "astropy",
+   "commit": "2bdf4518f39b",
+   "run": 1,
+   "source": "final_swe_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "SWE 3.9+",
+   "repo": "astropy",
+   "commit": "2bdf4518f39b",
+   "run": 2,
+   "source": "final_swe_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  },
+  {
+   "tier": "SWE 3.9+",
+   "repo": "matplotlib",
+   "commit": "4d8ac4b3c557",
+   "run": 1,
+   "source": "final_swe_py39.jsonl",
+   "plain_outcome": "FAILED",
+   "plain_statuses": {
+    "COMMITTED": 4,
+    "REJECTED_REPAIR_ERROR": 1
+   }
+  }
+ ]
+}

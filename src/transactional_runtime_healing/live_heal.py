@@ -152,6 +152,9 @@ class LiveResult:
     fs_undone: List[str] = field(default_factory=list)       # file changes of a rejected attempt
     #                                              that were reversed (filesystem journal)
     fs_undo_failed: List[str] = field(default_factory=list)  # ... and those that could not be
+    meter_noise: Optional[List[str]] = None      # plain mode with a meter control: names that differ
+    #                                              between two snapshots taken BEFORE the repair (the
+    #                                              meter's own false positives); None = not measured
 
     @property
     def category(self) -> str:
@@ -741,6 +744,7 @@ def write_log(path, rec: HealRecord):
                 targets_missing=res.targets_missing if res else [],
                 fs_undone=res.fs_undone if res else [],
                 fs_undo_failed=res.fs_undo_failed if res else [],
+                meter_noise=res.meter_noise if res else None,
                 changed=list(res.changed) if res else [],                     # names the repair bound
                 changed_locals=sorted(res.bindings) if res else [],           # ... in the crash frame
                 changed_globals=sorted(res.globals_updates) if res else [],   # ... in module globals

@@ -123,3 +123,23 @@ def test_replay_run_makes_no_model_call_and_commits_the_recorded_repairs(tmp_pat
 def test_mode_and_ledger_must_be_set_together(tmp_path):
     p = build_healer_in_subprocess(tmp_path, dict(TXH_HEAL_MODE="plain", TXH_REPAIR_MODE="replay"))
     assert p.returncode != 0 and "set together" in (p.stderr + p.stdout)
+
+def test_plain_meter_replays_the_ledger_and_logs_residue_and_noise(tmp_path):
+    """TXH_HEAL_METER=1 (the plain+meter setting): plain healing with the residual-state meter and its
+    control, replaying recorded repairs. A failed repair that changed shared state shows it as residue."""
+    ledger = tmp_path / "repairs.jsonl"
+    site = None
+    rules = tmp_path / "rules.json"
+    rules.write_text(json.dumps([{"match": "d[k]", "exception": "KeyError",
+                                  "code": "d.setdefault('touched', 1)\nraise ValueError('bad')"}]))
+    p = build_healer_in_subprocess(tmp_path, dict(TXH_HEAL_MODE="plain", TXH_HEAL_RULES=str(rules),
+                                                  TXH_REPAIR_MODE="record", TXH_REPAIR_LEDGER=str(ledger)))
+    assert ledger.read_text().strip(), p.stderr
+    (tmp_path / "heal.jsonl").unlink()
+    p = build_healer_in_subprocess(tmp_path, dict(TXH_HEAL_MODE="plain", TXH_HEAL_METER="1",
+                                                  TXH_REPAIR_MODE="replay", TXH_REPAIR_LEDGER=str(ledger)))
+    heal = [json.loads(x) for x in (tmp_path / "heal.jsonl").read_text().splitlines()]
+    failed = [d for d in heal if d["status"] == "REJECTED_REPAIR_ERROR"]
+    assert failed, (p.stdout, p.stderr)
+    assert all(d["meter_noise"] == [] for d in failed)
+    assert all(d["residue"] for d in failed)                 # the dict passed in was changed in place

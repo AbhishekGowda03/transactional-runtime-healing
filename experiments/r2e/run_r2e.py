@@ -191,6 +191,9 @@ def dotenv_names():
 HEAL_SETTINGS = {
     "plain": dict(TXH_HEAL_MODE="plain"),                                  # HealBench-style, no fork
     "plain+guard": dict(TXH_HEAL_MODE="plain", TXH_HEAL_GUARD="taint"),    # value-matching baseline
+    # plain with the residual-state meter (RQ2 of the proposal): same healing as plain, plus a fingerprint of
+    # the program state before and after every attempt. Slow; its times are not overhead measurements.
+    "plain+meter": dict(TXH_HEAL_MODE="plain", TXH_HEAL_METER="1"),
     "fork-only": dict(TXH_HEAL_MODE="live", TXH_HEAL_NO_GUARD="1", TXH_HEAL_NO_FS_ISOLATION="1"),
     # fork + file undo, no guard: only for the injected-failure experiment (it shows what file undo adds
     # when the guard cannot see the write); not one of the four evaluation settings

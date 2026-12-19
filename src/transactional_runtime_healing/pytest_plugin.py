@@ -12,6 +12,10 @@ It must be loaded with `-p` so that it is active before the repository is import
     TXH_HEAL_LOG        JSON-lines log of heal attempts
     TXH_HEAL_CACHE      folder for the instrumented-code cache
     TXH_HEAL_GUARD      taint | heal-phase | off           plain mode guard   default off
+    TXH_HEAL_METER      1                                  plain mode: measure the residual state of
+                                                           every attempt (meter.py), with a control
+                                                           snapshot for the meter's own noise; slow,
+                                                           never in runs that measure overhead
     TXH_HEAL_POST_COMMIT off | warn | block                live mode          default warn
     TXH_HEAL_NO_GUARD   1                                  live mode: protected-operations
                                                            check off (the "fork only" setting)
@@ -95,7 +99,9 @@ def build_healer(env=os.environ):
     if mode == "plain":
         from transactional_runtime_healing.plain_heal import PlainHealer
         guard = env.get("TXH_HEAL_GUARD", "off")
-        return PlainHealer(propose, log_path=log, guard=False if guard == "off" else guard)
+        meter_on = bool(env.get("TXH_HEAL_METER"))
+        return PlainHealer(propose, log_path=log, guard=False if guard == "off" else guard,
+                           meter_state=meter_on, meter_control=meter_on)
     from transactional_runtime_healing.live_heal import LiveHealer
     return LiveHealer(propose, log_path=log, guard=not env.get("TXH_HEAL_NO_GUARD"),
                       post_commit=env.get("TXH_HEAL_POST_COMMIT", "warn"),
