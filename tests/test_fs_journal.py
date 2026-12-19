@@ -344,3 +344,46 @@ def test_undo_failure_is_reported_not_hidden(tmp_path):
     d = make_data(tmp_path)
     p, log = run(tmp_path, PROGRAM, [{"match": "1 / 0", "code": MESSY}])
     assert "fs_undone" in log[0] and "fs_undo_failed" in log[0]
+
+# ---- rollback is not isolation ---------------------------------------------
+WATCHER = """
+import os, sys, time
+path, stop, out = sys.argv[1:4]
+seen = []
+while not os.path.exists(stop):
+    try:
+        text = open(path).read()
+    except OSError:
+        text = None
+    if not seen or seen[-1] != text:
+        seen.append(text)
+    time.sleep(0.005)
+open(out, "w").write(repr(seen))
+"""
+
+WRITE_THEN_REJECT = ("import time\n"
+                     "open('data/a.txt', 'w').write('CHANGED')\n"
+                     "time.sleep(1.0)\n"                       # the trial lives long enough to be observed
+                     "raise ValueError('the checks fail afterwards')\n")
+
+
+def test_rollback_restores_the_file_but_another_process_saw_the_change(tmp_path):
+    """The limit of the protocol, stated as a test. The file journal undoes a rejected repair's file
+    changes, but a trial is not isolated from other processes: during the trial a second process reads
+    the file the repair wrote and sees CHANGED. After the rejection the file is the old one again, and
+    that reader has already acted on (or could have acted on) a value that never became real."""
+    d = make_data(tmp_path)
+    watcher = tmp_path / "watcher.py"
+    watcher.write_text(WATCHER)
+    stop, seen_file = tmp_path / "stop", tmp_path / "seen.txt"
+    w = subprocess.Popen([sys.executable, str(watcher), str(d / "a.txt"), str(stop), str(seen_file)])
+    try:
+        p, log = run(tmp_path, PROGRAM, [{"match": "1 / 0", "code": WRITE_THEN_REJECT}])
+    finally:
+        stop.write_text("x")
+        w.wait(timeout=30)
+    seen = eval(seen_file.read_text())
+    assert [e["status"] for e in log] == ["REJECTED_REPAIR_ERROR"]
+    assert (d / "a.txt").read_text() == "alpha"           # rolled back
+    assert "CHANGED" in seen                              # but a second process read the trial's value
+    assert seen[0] == "alpha" and seen[-1] == "alpha"     # before and after: the original
