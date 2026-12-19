@@ -4,36 +4,38 @@ Tiers are kept apart: Python 3.7 uses wrapper-based detection (compat_hooks.py) 
 
 ## Passed runs per tier
 
+Raw counts over all runs. A task with replay misses (a replaying setting reached a crash that plain never reached, so it got no repair there) can differ between settings; such tasks are left out of the paired comparisons in `results/r2e/paired_*.md` (SWE 3.9+ `129e63d4b04e`, SWE 3.8 `5fe0d538f444`).
+
 | part | tier | tasks | runs per setting | plain | plain+guard | fork-only | full |
 |---|---|---|---|---|---|---|---|
-| R2E | Python 3.9+ | 65 | 195 | 86 (44%) | 83 (43%) | 86 (44%) | 83 (43%) |
-| R2E | Python 3.8 | 17 | 51 | 21 (41%) | 21 (41%) | 21 (41%) | 21 (41%) |
+| R2E | Python 3.9+ (replayed repairs) | 65 | 195 | 85 (44%) | 82 (42%) | 85 (44%) | 82 (42%) |
+| R2E | Python 3.8 (replayed repairs) | 17 | 51 | 21 (41%) | 21 (41%) | 21 (41%) | 21 (41%) |
 | R2E | Python 3.7 (same answers in all settings) | 123 | 369 | 155 (42%) | 155 (42%) | 155 (42%) | 155 (42%) |
 | R2E | Python 3.7 (first run, cache keyed by prompt) (comparison) | 123 | 369 | 152 (41%) | 148 (40%) | 150 (41%) | 152 (41%) |
-| SWE | Python 3.9+ | 30 | 90 | 49 (54%) | 49 (54%) | 49 (54%) | 49 (54%) |
-| SWE | Python 3.8 | 3 | 9 | 3 (33%) | 3 (33%) | 3 (33%) | 3 (33%) |
+| SWE | Python 3.9+ (replayed repairs) | 30 | 90 | 49 (54%) | 49 (54%) | 49 (54%) | 49 (54%) |
+| SWE | Python 3.8 (replayed repairs) | 3 | 9 | 3 (33%) | 4 (44%) | 5 (56%) | 5 (56%) |
 
 ## Detail per tier
 
 Tasks with a pass = tasks where at least one of the three runs passed.
 
-### R2E Python 3.9+
+### R2E Python 3.9+ (replayed repairs)
 
 | setting | runs | passed | failed | not healable | other | tasks with a pass | committed repairs | repair errors | rule rejections |
 |---|---|---|---|---|---|---|---|---|---|
-| plain | 195 | 86 | 109 | 0 | 0 | 33 of 65 | 438 | 20 | 0 |
-| plain+guard | 195 | 83 | 112 | 0 | 0 | 32 of 65 | 434 | 21 | 0 |
-| fork-only | 195 | 86 | 109 | 0 | 0 | 33 of 65 | 434 | 20 | 0 |
-| full | 195 | 83 | 112 | 0 | 0 | 32 of 65 | 436 | 20 | 3 |
+| plain | 195 | 85 | 110 | 0 | 0 | 33 of 65 | 433 | 21 | 0 |
+| plain+guard | 195 | 82 | 113 | 0 | 0 | 32 of 65 | 433 | 21 | 0 |
+| fork-only | 195 | 85 | 110 | 0 | 0 | 33 of 65 | 433 | 21 | 0 |
+| full | 195 | 82 | 113 | 0 | 0 | 32 of 65 | 430 | 21 | 3 |
 
-### R2E Python 3.8
+### R2E Python 3.8 (replayed repairs)
 
 | setting | runs | passed | failed | not healable | other | tasks with a pass | committed repairs | repair errors | rule rejections |
 |---|---|---|---|---|---|---|---|---|---|
-| plain | 51 | 21 | 30 | 0 | 0 | 8 of 17 | 391 | 95 | 0 |
-| plain+guard | 51 | 21 | 30 | 0 | 0 | 8 of 17 | 413 | 94 | 0 |
-| fork-only | 51 | 21 | 30 | 0 | 0 | 8 of 17 | 431 | 94 | 0 |
-| full | 51 | 21 | 30 | 0 | 0 | 8 of 17 | 437 | 95 | 0 |
+| plain | 51 | 21 | 30 | 0 | 0 | 8 of 17 | 462 | 95 | 0 |
+| plain+guard | 51 | 21 | 30 | 0 | 0 | 8 of 17 | 462 | 95 | 0 |
+| fork-only | 51 | 21 | 30 | 0 | 0 | 8 of 17 | 462 | 95 | 0 |
+| full | 51 | 21 | 30 | 0 | 0 | 8 of 17 | 462 | 95 | 0 |
 
 ### R2E Python 3.7 (same answers in all settings)
 
@@ -53,23 +55,23 @@ Tasks with a pass = tasks where at least one of the three runs passed.
 | fork-only | 369 | 150 | 219 | 0 | 0 | 57 of 123 | 1142 | 127 | 0 |
 | full | 369 | 152 | 217 | 0 | 0 | 58 of 123 | 1152 | 142 | 0 |
 
-### SWE Python 3.9+
+### SWE Python 3.9+ (replayed repairs)
 
 | setting | runs | passed | failed | not healable | other | tasks with a pass | committed repairs | repair errors | rule rejections |
 |---|---|---|---|---|---|---|---|---|---|
 | plain | 90 | 49 | 35 | 6 | 0 | 19 of 30 | 380 | 5 | 0 |
-| plain+guard | 90 | 49 | 35 | 6 | 0 | 19 of 30 | 380 | 5 | 0 |
-| fork-only | 90 | 49 | 35 | 6 | 0 | 19 of 30 | 380 | 5 | 0 |
-| full | 90 | 49 | 35 | 6 | 0 | 19 of 30 | 380 | 5 | 0 |
+| plain+guard | 90 | 49 | 38 | 3 | 0 | 19 of 30 | 380 | 5 | 0 |
+| fork-only | 90 | 49 | 38 | 3 | 0 | 19 of 30 | 380 | 5 | 0 |
+| full | 90 | 49 | 38 | 3 | 0 | 19 of 30 | 380 | 5 | 0 |
 
-### SWE Python 3.8
+### SWE Python 3.8 (replayed repairs)
 
 | setting | runs | passed | failed | not healable | other | tasks with a pass | committed repairs | repair errors | rule rejections |
 |---|---|---|---|---|---|---|---|---|---|
-| plain | 9 | 3 | 6 | 0 | 0 | 1 of 3 | 25 | 7 | 0 |
-| plain+guard | 9 | 3 | 6 | 0 | 0 | 1 of 3 | 29 | 7 | 0 |
-| fork-only | 9 | 3 | 6 | 0 | 0 | 1 of 3 | 34 | 5 | 0 |
-| full | 9 | 3 | 6 | 0 | 0 | 1 of 3 | 17 | 4 | 0 |
+| plain | 9 | 3 | 6 | 0 | 0 | 1 of 3 | 39 | 9 | 0 |
+| plain+guard | 9 | 4 | 5 | 0 | 0 | 2 of 3 | 36 | 9 | 0 |
+| fork-only | 9 | 5 | 4 | 0 | 0 | 2 of 3 | 31 | 9 | 0 |
+| full | 9 | 5 | 4 | 0 | 0 | 2 of 3 | 30 | 4 | 0 |
 
 ## Passes that rest on a repair of an assertion
 
@@ -94,14 +96,14 @@ Plain times only the repair; the live settings time fork to verdict, including t
 
 | part | tier | setting | attempts | median ms | mean ms | p90 ms |
 |---|---|---|---|---|---|---|
-| R2E | Python 3.9+ | plain | 458 | 0.20 | 0.25 | 0.40 |
-| R2E | Python 3.9+ | plain+guard | 455 | 12.20 | 40.02 | 126.30 |
-| R2E | Python 3.9+ | fork-only | 443 | 4.90 | 7.98 | 19.60 |
-| R2E | Python 3.9+ | full | 449 | 20.00 | 62.23 | 191.30 |
-| R2E | Python 3.8 | plain | 486 | 0.30 | 0.39 | 0.80 |
-| R2E | Python 3.8 | plain+guard | 507 | 27.10 | 156.31 | 591.60 |
-| R2E | Python 3.8 | fork-only | 509 | 5.80 | 6.39 | 9.40 |
-| R2E | Python 3.8 | full | 517 | 38.70 | 158.62 | 712.80 |
+| R2E | Python 3.9+ (replayed repairs) | plain | 454 | 0.20 | 0.20 | 0.30 |
+| R2E | Python 3.9+ (replayed repairs) | plain+guard | 454 | 13.10 | 42.08 | 124.00 |
+| R2E | Python 3.9+ (replayed repairs) | fork-only | 454 | 4.70 | 6.21 | 14.40 |
+| R2E | Python 3.9+ (replayed repairs) | full | 454 | 23.00 | 62.99 | 179.30 |
+| R2E | Python 3.8 (replayed repairs) | plain | 557 | 0.20 | 0.26 | 0.50 |
+| R2E | Python 3.8 (replayed repairs) | plain+guard | 557 | 36.10 | 215.28 | 765.10 |
+| R2E | Python 3.8 (replayed repairs) | fork-only | 557 | 5.80 | 7.43 | 9.40 |
+| R2E | Python 3.8 (replayed repairs) | full | 557 | 47.50 | 312.27 | 1032.10 |
 | R2E | Python 3.7 (same answers in all settings) | plain | 1198 | 0.10 | 0.25 | 0.30 |
 | R2E | Python 3.7 (same answers in all settings) | plain+guard | 1198 | 15.00 | 210.87 | 889.30 |
 | R2E | Python 3.7 (same answers in all settings) | fork-only | 1105 | 4.80 | 6.08 | 8.20 |
@@ -110,14 +112,14 @@ Plain times only the repair; the live settings time fork to verdict, including t
 | R2E | Python 3.7 (first run, cache keyed by prompt) (comparison) | plain+guard | 1223 | 40.10 | 222.61 | 860.30 |
 | R2E | Python 3.7 (first run, cache keyed by prompt) (comparison) | fork-only | 1164 | 5.20 | 6.42 | 9.00 |
 | R2E | Python 3.7 (first run, cache keyed by prompt) (comparison) | full | 1190 | 46.10 | 239.03 | 695.20 |
-| SWE | Python 3.9+ | plain | 385 | 0.10 | 0.12 | 0.20 |
-| SWE | Python 3.9+ | plain+guard | 385 | 12.10 | 17.47 | 36.20 |
-| SWE | Python 3.9+ | fork-only | 382 | 5.10 | 6.32 | 12.40 |
-| SWE | Python 3.9+ | full | 382 | 25.00 | 29.26 | 48.00 |
-| SWE | Python 3.8 | plain | 32 | 0.20 | 0.18 | 0.30 |
-| SWE | Python 3.8 | plain+guard | 36 | 2.60 | 11.81 | 61.90 |
-| SWE | Python 3.8 | fork-only | 39 | 6.10 | 6.51 | 9.30 |
-| SWE | Python 3.8 | full | 21 | 11.10 | 29.30 | 83.40 |
+| SWE | Python 3.9+ (replayed repairs) | plain | 385 | 0.10 | 0.13 | 0.20 |
+| SWE | Python 3.9+ (replayed repairs) | plain+guard | 385 | 14.30 | 19.51 | 38.40 |
+| SWE | Python 3.9+ (replayed repairs) | fork-only | 385 | 4.80 | 6.27 | 12.80 |
+| SWE | Python 3.9+ (replayed repairs) | full | 385 | 26.30 | 31.80 | 54.80 |
+| SWE | Python 3.8 (replayed repairs) | plain | 48 | 0.20 | 0.16 | 0.30 |
+| SWE | Python 3.8 (replayed repairs) | plain+guard | 45 | 2.90 | 9.80 | 31.30 |
+| SWE | Python 3.8 (replayed repairs) | fork-only | 40 | 5.60 | 5.73 | 7.00 |
+| SWE | Python 3.8 (replayed repairs) | full | 34 | 10.20 | 18.13 | 51.10 |
 
 ## Excluded tasks
 

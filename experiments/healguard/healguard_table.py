@@ -5,6 +5,10 @@ and allow_not_proven (analysis_known=False: the static part cannot decide; HealG
 which we do not run). Reported as: proven safe / unknown / blocked / not evaluated. Unknown is never 'allow'.
 
 usage: healguard_table.py results/healguard/compare_all.csv [--out results/healguard/static_table.md]
+                          [--exclude COMMIT12 ...] [--exclude-reason TEXT]
+
+--exclude drops every row of the given task (first 12 characters of the commit). It is used for tasks whose
+HealGuard input was not the natural repair (see --exclude-reason); the dropped rows are listed in the output.
 """
 import argparse, collections, csv
 
@@ -18,12 +22,25 @@ def classify(decision, known):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv"); ap.add_argument("--out")
+    ap.add_argument("--exclude", action="append", default=[], help="task commit (12 characters) to drop")
+    ap.add_argument("--exclude-reason", default="", help="why the excluded tasks are dropped")
     a = ap.parse_args()
-    rows = list(csv.DictReader(open(a.csv)))
+    all_rows = list(csv.DictReader(open(a.csv)))
+    excluded = [r for r in all_rows if r["commit"][:12] in a.exclude]
+    rows = [r for r in all_rows if r["commit"][:12] not in a.exclude]
+    unknown = set(a.exclude) - {r["commit"][:12] for r in all_rows}
+    if unknown:
+        raise SystemExit(f"--exclude: no rows for {sorted(unknown)}")
     for r in rows:
         r["cls"] = classify(r["healguard_static"], r["hg_known"])
-    L = [f"{a.csv}: {len(rows)} repairs in {len({r['commit'] for r in rows})} tasks", "",
-         "| HealGuard static result | repairs | reason |", "|---|---|---|"]
+    L = [f"{a.csv}: {len(rows)} repairs in {len({r['commit'] for r in rows})} tasks"]
+    if excluded:
+        L.append(f"(excluded: {len(excluded)} repairs in {len({r['commit'] for r in excluded})} tasks; "
+                 f"{a.exclude_reason or 'no reason given'})")
+        for r in excluded:
+            L.append(f"- excluded {r['repo']} {r['commit']} {r['point']} {r['function']}: HealGuard "
+                     f"{r['healguard_static']} ({r['hg_reason']}); plain+guard {r['plain+guard']}, full {r['full']}")
+    L += ["", "| HealGuard static result | repairs | reason |", "|---|---|---|"]
     for cls, label in (("allow_proven", "allow, proven"), ("allow_not_proven", "allow, NOT proven (unknown)"),
                        ("block", "block"), ("not_evaluated", "not evaluated")):
         rs = [r for r in rows if r["cls"] == cls]

@@ -28,7 +28,7 @@ def test_tables_and_exclusions(tmp_path):
             rows.append(heal("aaaaaaaaaaaa", s, run, "PASSED" if run == 1 else "FAILED"))
             rows.append(heal("bbbbbbbbbbbb", s, run, "NOT_HEALABLE", secs=(), statuses={}))
     rows.append(dict(commit="aaaaaaaaaaaa", setting="gold", run=1, outcome="PASSED"))
-    write(os.path.join(d, "eval_hb_py39.jsonl"), rows)
+    write(os.path.join(d, "final_py39.jsonl"), rows)
     write(os.path.join(d, "scan_healbench.jsonl"), [
         dict(commit="aaaaaaaaaaaa", repo="x", tier="py39+", usable=True, status="FAILED", failing={"t": 1}, sites=["a:1"]),
         dict(commit="bbbbbbbbbbbb", repo="x", tier="py39+", usable=True, status="FAILED", failing={"t": 1}, sites=["a:2"]),
@@ -46,7 +46,7 @@ def test_tables_and_exclusions(tmp_path):
     assert reasons["dddddddddddd"].startswith("worker thread")
     assert reasons["eeeeeeeeeeee"].startswith("Python 3.6")
     assert len(excluded) == 3
-    assert "| R2E | Python 3.9+ | 2 | 4 | 1 (25%)" in text
+    assert "| R2E | Python 3.9+ (replayed repairs) | 2 | 4 | 1 (25%)" in text
     assert os.path.exists(os.path.join(d, "out.md"))
     stats = ft.tier_stats([r for r in rows if r["setting"] in ft.SETTINGS])
     assert stats["full"]["tasks_pass"] == 1 and stats["full"]["not_healable"] == 2
@@ -60,9 +60,9 @@ def test_passes_with_an_assertion_repair_are_listed(tmp_path):
         r = heal("aaaaaaaaaaaa", s, 1, "PASSED")
         r["assertion_repairs"] = 1
         rows += [r, heal("bbbbbbbbbbbb", s, 1, "PASSED")]
-    write(os.path.join(d, "eval_hb_py39.jsonl"), rows)
+    write(os.path.join(d, "final_py39.jsonl"), rows)
     text = ft.build(d)[0]
-    assert "| R2E | Python 3.9+ | full | 2 | 1 | 1 | `aaaaaaaaaaaa` |" in text
+    assert "| R2E | Python 3.9+ (replayed repairs) | full | 2 | 1 | 1 | `aaaaaaaaaaaa` |" in text
 
 
 def test_quantile_and_missing_files(tmp_path):

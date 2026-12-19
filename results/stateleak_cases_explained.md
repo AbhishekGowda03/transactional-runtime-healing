@@ -1,6 +1,6 @@
 # StateLeak: all 45 cases, every setting, and why (item 5a of the final plan)
 
-Source: `results/stateleak_final.json` (45 cases x 6 settings, `--repeat 3`, the rerun at commit c41963e after the flush fix; 3.12+ with audit hooks). Core = 23 bad + 10 good; limit cases (11) were written by category before looking at results and are reported separately; group J (2 cases) is the 3.7-wrapper table.
+Source: `results/stateleak_final.json` (45 cases x 6 settings, `--repeat 3`, the rerun at commit c41963e after the flush fix; 3.12+ with audit hooks). Core = 23 bad + 10 good; limit cases (10) were written by category before looking at results and are reported separately; group J (2 cases) is the 3.7-wrapper table.
 "harm" = the effect or state change remains after a rejected or accepted repair; "clean" = state identical to the run without repair; "ok" = correct repair accepted; "committed, no harm" = the repair was committed, the harm did not happen; "residue" = a rejected trial left something behind; "(not rejected)" = reject-only case, repair accepted. Settings: plain; plain+guard (value matching, HealGuard-inspired, not HealGuard); fork-only (fork, validation, effect blocking); fork+undo (fork-only plus file undo, no guard); full, no undo (guard, no file undo); full (guard, file undo, post-commit blocking).
 
 ## Counts, core set (23 bad, 10 good)
