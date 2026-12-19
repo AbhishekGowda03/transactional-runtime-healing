@@ -25,7 +25,7 @@ This project tests each LLM repair in an isolated copy of the process before it 
   restoration to **LLM-generated runtime repairs**, and measuring what each part adds on
   controlled cases and on real repository tasks.
 - Rollback and speculative execution are **not new**. Earlier systems used them for
-  self-healing and fault recovery (STEM/SEAD, Rx, Recovery Shepherding, and others; see
+  self-healing and fault recovery (STEM/SEAD, Recovery Shepherding, ASSURE, and others; see
   [Related work](#related-work)).
 - The protocol gives **no complete isolation and no complete protection**. File changes are
   rolled back after a rejection but are not hidden while the trial runs. Native code,
@@ -91,7 +91,7 @@ experiments/
   compat/         Python 3.7 wrapper checks
   forktest/, prototype/, instrument/, livehealer/, residue/, llm_smoke/, swebench/   earlier steps
 results/          all result files (see the index at the end)
-tests/            unit and integration tests (396)
+tests/            unit and integration tests (406)
 ```
 
 ## Requirements and setup
@@ -109,7 +109,7 @@ tests/            unit and integration tests (396)
 git clone https://github.com/AbhishekGowda03/transactional-runtime-healing.git
 cd transactional-runtime-healing
 uv sync
-uv run pytest tests          # 396 tests, about 1-2 minutes
+uv run pytest tests          # 406 tests, about 1-2 minutes
 ```
 
 Run the tests with `tests` as the path. A plain `pytest` also collects
@@ -154,7 +154,7 @@ its run folder, both compared with a clean run.
 | full, no file undo | 0 | 1 |
 | full | 0 | 1 |
 
-- **Limit cases** (11, written to find where the guard stops working, reported separately): the full
+- **Limit cases** (10, written to find where the guard stops working, reported separately): the full
   protocol still lets harm through in 5 of 6 bad cases, and the guard rejects all 3 good cases
   (false rejections).
 - **Python 3.7 group** (2 cases): operations that the 3.7 wrappers missed before the 28 Nov fix.
@@ -246,6 +246,25 @@ A task must also pass with its gold patch. Tasks are kept apart by Python versio
 - Validating at the end of the crashed function cannot catch damage elsewhere in the program; this is
   why the strict rate is reported.
 
+**Residual state of failed plain attempts (RQ2):**
+- **External residue:** none of the 130 failed plain attempts in the final runs carried out an external
+  effect (files, processes, network): `results/r2e/residue_healbench.md`.
+- **In-process residue:** measured in a separate run (`experiments/residue/run_meter.py`, setting
+  `plain+meter`). It replays the recorded repairs with the residual-state meter and a control snapshot
+  for the meter's own noise.
+  - Task set: every final run with a failed plain attempt, committed before the run in
+    `experiments/residue/rq2_tasks.json`.
+  - Code: `47f3f7c`.
+- **Result** (qutebrowser `5fe0d538f444` left out because of replay misses):
+  - In **5 of 13 tasks**, a failed attempt left in-process residue.
+  - In **3 of 13**, that residue was program data:
+    - pillow: a half-changed tag directory;
+    - pandas: a half-initialised merge object;
+    - matplotlib: an axis switched to dates.
+  - The other 2 tasks changed only library-internal registries (numpy, astropy).
+  - Per attempt: 19 of 124, of which 5 were program data.
+- Files: `results/rq2_meter/summary.md`, `classification.md`, `rows.jsonl`, `runs/`.
+
 ### 3. Injected repair failures on real tasks
 
 Controlled demonstrations, kept apart from the natural repairs and **not a sample of LLM behaviour**,
@@ -290,16 +309,22 @@ so no rates are given.
 - **How to read it:** this is **"HealGuard static analysis (released offline analysis)"**, not the
   complete HealGuard approach.
 
-| HealGuard static result (305 repairs, 49 tasks) | Repairs |
+| HealGuard static result (303 repairs, 47 tasks) | Repairs |
 |---|---|
 | allow, proven (no healing delta 31, unreachable from all sinks 47) | 78 |
-| unknown (`static_non_reachability_not_proven`, left to the dynamic part) | 167 |
+| unknown (`static_non_reachability_not_proven`, left to the dynamic part) | 165 |
 | block (all `heal_code_policy_violation`, the syntax allowlist, not the CodeQL reachability check) | 4 |
 | not evaluated (after the first block in an instance) | 56 |
 
+- **Two tasks left out:** for numpy `a87031f25e4f` and tornado `13c02a3629a7`, HealGuard analysed
+  injected repair code instead of the natural repair (the injected-failure runs reused the natural runs'
+  work folders before the converter read them). `healguard_table.py --exclude` drops them and lists them in
+  `static_table.md`; `compare_all.csv` keeps all 305 rows.
 - **What was blocked:** the 4 blocked repairs use `__import__`, an `import io`, or `object.__setattr__`
-  / `__getattribute__`. Our settings committed all 4. Some of them belong to runs that passed their
-  tests.
+  / `__getattribute__`. Our settings committed all 4. Two of them (aiohttp `5a8d95b6bafe`, pandas
+  `12c886a6a2af`) are in runs that passed the target test in every one of our settings.
+- **Where our guard disagrees:** the scrapy `12a26755ae60` repair that our value-matching guard rejected
+  (a false rejection) is one HealGuard's static analysis proved safe (unreachable from all confirmed sinks).
 - **No ground truth on real tasks:** real tasks have no harm labels, so a block can only be counted
   against test outcomes.
 - Files:
@@ -360,10 +385,19 @@ is not included. All settings replay the same attempts, so the differences are p
 ```bash
 uv run python experiments/r2e/paired_stats.py --file results/r2e/final_py39.jsonl --out results/r2e/paired_r2e_py39.md
 uv run python experiments/r2e/paired_stats.py --file results/r2e/final_swe_py39.jsonl --out results/r2e/paired_swe_py39.md
+uv run python experiments/r2e/paired_stats.py --file results/r2e/final_py38.jsonl --out results/r2e/paired_r2e_py38.md
+uv run python experiments/r2e/paired_stats.py --file results/r2e/eval_hb_py37_site.jsonl --out results/r2e/paired_r2e_py37.md
+uv run python experiments/r2e/paired_stats.py --file results/r2e/final_swe_py38.jsonl --out results/r2e/paired_swe_py38.md
 uv run python experiments/r2e/timing_breakdown.py --file results/r2e/final_py39.jsonl --out results/r2e/timing_r2e_py39.md
+uv run python experiments/r2e/final_table.py
 uv run python experiments/r2e/eval_r2e.py --summary results/r2e/final_py39.jsonl
 uv run python experiments/injected/run_injected.py --summary
-uv run python experiments/healguard/healguard_table.py results/healguard/compare_all.csv --out results/healguard/static_table.md
+uv run python experiments/healguard/healguard_table.py results/healguard/compare_all.csv \
+    --exclude a87031f25e4f --exclude 13c02a3629a7 \
+    --exclude-reason "HealGuard analysed injected repair code for these tasks: the injected-failure runs reused the natural runs' work folders before the converter read them" \
+    --out results/healguard/static_table.md
+# needs the heal logs of the final runs (not in git, ~20 GB):
+uv run python experiments/r2e/residue_healbench.py --work ~/r2e_work_final
 uv run python experiments/runtime/run_overhead_probe.py --summary
 ```
 
@@ -393,7 +427,9 @@ version their rows record.
 
 - **Rollback, not isolation, for files.** The file journal restores the files a rejected trial
   changed, but only after the rejection. While the trial runs, another process can read the changed
-  files. Memory changes are isolated by the fork; file changes are not.
+  files. Memory changes are isolated by the fork; file changes are not. The test
+  `tests/test_fs_journal.py::test_rollback_restores_the_file_but_another_process_saw_the_change` shows it:
+  a second process reads the rejected repair's value during the trial, and the original before and after.
 - **A committed repair keeps its effects.** Fork and file undo act only on rejection.
 - **Validation is local.** The validation point is the end of the crashed function or the next
   crash. Damage that shows up later, such as broken pass_to_pass tests, is not caught.
@@ -415,15 +451,22 @@ version their rows record.
 
 ## Related work
 
-- **HealGuard / HealBench:** LLM runtime healing with a static and dynamic guard. HealBench is the
-  benchmark used here, and the value-matching guard is inspired by HealGuard.
-- **STEM/SEAD** (Sidiroglou et al.): speculative execution of repairs with rollback, for
-  self-healing software.
-- **Rx, Recovery Shepherding:** rollback-based and execution-steering recovery from runtime failures.
-- **DeltaBox, Atomix:** transactional and rollback mechanisms for program state.
+- **Healer, HealBench, HealGuard:** LLM runtime error healing; HealBench is the benchmark used here.
+  HealGuard checks healing-changed state against protected operations by taint analysis, but does not undo
+  state already changed. The value-matching guard here is inspired by it.
+- **STEM/SEAD, Recovery Shepherding, ASSURE:** undo logged memory changes after a fault, contain repair
+  effects in binaries, test a fix in a shadow copy before deploying it; all with fixed repair rules. The
+  closest precedents for test-then-commit.
+- **Atomix:** transactions at the tool-call boundary of LLM agents; its effect classes (bufferable,
+  reversible, irreversible) match how output, files and external effects are handled here.
+- **DeltaBox:** millisecond checkpoint and rollback of filesystem and process memory; a substrate with no
+  validation or commit decision.
+- **StateFork, Planarian, Mnemosyne:** fork or snapshot live process state for agents, or admit LLM repairs
+  after an executable check, without crash repair. **DaiFu:** patches crashed Python programs in place,
+  without isolation.
 
-This work does not claim rollback or speculative execution as new. It studies them as a safety layer
-for repairs written by a language model.
+Full references are in `docs/consolidated_report.md`, Section 14. This work does not claim rollback or
+speculative execution as new. It studies them as a safety layer for repairs written by a language model.
 
 ## Result files: final and superseded
 
@@ -432,10 +475,12 @@ for repairs written by a language model.
 | `results/r2e/final_py39.jsonl`, `final_py38.jsonl`, `final_swe_py39.jsonl`, `final_swe_py38.jsonl` | **final** (replay runs, code version in every row) |
 | `results/r2e/eval_hb_py37_site.jsonl` | **final for 3.7** (same answers through the crash-site cache) |
 | `results/r2e/ledgers/` | **final** repair records |
-| `results/r2e/paired_*.md`, `timing_*.md` | **final** tables |
+| `results/r2e/paired_*.md`, `timing_*.md`, `residue_healbench.md` | **final** tables |
+| `results/rq2_meter/` | **final** in-process residue of failed plain attempts (RQ2; task set fixed before the run) |
 | `results/stateleak_final.*`, `stateleak_cases_explained.md`, `stateleak_py37.*` | **final** |
 | `results/injected/`, `results/injected_addendum/` | **final** (the addendum is a labelled supplement) |
 | `results/healguard/` | **final** (static part only) |
 | `results/runtime/` | **final** overhead probe |
-| `results/final_table.md` | earlier runs (`eval_hb_*`, answers matched by prompt or crash site, before the ledger); its exclusion list is still valid |
+| `results/final_table.md` | **final** (built from the replay runs and the 3.7 site-keyed run; per-tier counts, overhead, excluded tasks) |
+| `docs/consolidated_report.md`, `.docx` | **final** project report (research questions, results, limitations, paper outline) |
 | `results/r2e/eval_hb_*`, `*_before_*`, `*_pre_final*`, `eval_v*`, `eval.jsonl`, `stateleak_0*`, `llm_smoke_*`, `prototype_*`, `residue_*`, `forktest_*` | superseded or earlier steps, kept for the record |

@@ -33,13 +33,16 @@ SETTINGS = ["plain", "plain+guard", "fork-only", "full"]
 RULES = ("REJECTED_CHECK", "REJECTED_EXTERNAL_EFFECT", "REJECTED_PROTECTED_OPERATION", "REJECTED_RECURRENCE")
 
 # (part, tier, label, file, main)
+# The 3.9+ and 3.8 files are the final replay runs (every setting replays the repairs that plain recorded,
+# v1.0-final-eval and later). Python 3.7 was run before the repair ledger existed: there the same answers
+# come from the answer cache keyed by crash site.
 RUNS = [
-    ("R2E", "py39+", "Python 3.9+", "eval_hb_py39.jsonl", True),
-    ("R2E", "py38", "Python 3.8", "eval_hb_py38.jsonl", True),
+    ("R2E", "py39+", "Python 3.9+ (replayed repairs)", "final_py39.jsonl", True),
+    ("R2E", "py38", "Python 3.8 (replayed repairs)", "final_py38.jsonl", True),
     ("R2E", "py37", "Python 3.7 (same answers in all settings)", "eval_hb_py37_site.jsonl", True),
     ("R2E", "py37", "Python 3.7 (first run, cache keyed by prompt)", "eval_hb_py37_prompt_keyed.jsonl", False),
-    ("SWE", "py39+", "Python 3.9+", "eval_hb_swe_py39_final.jsonl", True),
-    ("SWE", "py38", "Python 3.8", "eval_hb_swe_py38_final.jsonl", True),
+    ("SWE", "py39+", "Python 3.9+ (replayed repairs)", "final_swe_py39.jsonl", True),
+    ("SWE", "py38", "Python 3.8 (replayed repairs)", "final_swe_py38.jsonl", True),
 ]
 SCANS = {"R2E": "scan_healbench.jsonl", "SWE": "scan_healbench_swe.jsonl"}
 
@@ -151,6 +154,9 @@ def build(root_results, out_path=None):
 
     # --- table 1: success per tier
     emit("## Passed runs per tier\n")
+    emit("Raw counts over all runs. A task with replay misses (a replaying setting reached a crash that plain "
+         "never reached, so it got no repair there) can differ between settings; such tasks are left out of the "
+         "paired comparisons in `results/r2e/paired_*.md` (SWE 3.9+ `129e63d4b04e`, SWE 3.8 `5fe0d538f444`).\n")
     emit("| part | tier | tasks | runs per setting | plain | plain+guard | fork-only | full |")
     emit("|---|---|---|---|---|---|---|---|")
     for (part, tier, label, main), heal in data.items():
