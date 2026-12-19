@@ -268,3 +268,43 @@ def test_prompt_leaves_out_renamed_instrumentation_names():
                           locals_={"d": {}, "_K__eh_r": object(), "_K__eh_e": KeyError("x")})
     prompt = llm.build_prompt(ctx)
     assert "__eh_" not in prompt and "  d = " in prompt
+
+def test_meter_control_records_noise_separately_from_residue():
+    """With the control, a second snapshot is taken before the repair runs: residue is what the repair
+    changed, meter_noise what changes without any repair (empty for plain values)."""
+    src = "shared = [1]\nconfig = {'a': 1}\ndef f():\n    v = 1 / 0\nf()\n"
+    healer = PlainHealer(lambda ctx: "shared.append(2)\nraise ValueError('bad')" if "1 / 0" in ctx.statement else None,
+                         meter_state=True, meter_control=True)
+    with pytest.raises(ZeroDivisionError):
+        run_instrumented(src, healer, globals_={})
+    res = healer.log[0].result
+    assert res.residue == ["global:shared"] and res.meter_noise == []
+
+
+def test_meter_control_flags_a_value_that_fingerprints_differently_each_time(monkeypatch):
+    """A name whose fingerprint changes on every look is noise, not residue; the control shows it, so the
+    analysis can subtract it from `residue`."""
+    from transactional_runtime_healing import meter
+    real, calls = meter.snapshot, [0]
+
+    def unstable(*a, **k):
+        snap = real(*a, **k)
+        calls[0] += 1
+        snap["global:t"] = f"look {calls[0]}"                 # a different fingerprint on every look
+        return snap
+    monkeypatch.setattr(meter, "snapshot", unstable)
+    src = "t = 1\ndef f():\n    v = 1 / 0\nf()\n"
+    healer = PlainHealer(lambda ctx: "raise ValueError('bad')" if "1 / 0" in ctx.statement else None,
+                         meter_state=True, meter_control=True)
+    with pytest.raises(ZeroDivisionError):
+        run_instrumented(src, healer, globals_={})
+    res = healer.log[0].result
+    assert res.meter_noise == ["global:t"] and res.residue == ["global:t"]
+
+
+def test_without_the_control_noise_is_not_measured():
+    src = "shared = [1]\ndef f():\n    v = 1 / 0\nf()\n"
+    healer = PlainHealer(lambda ctx: "raise ValueError('bad')", meter_state=True)
+    with pytest.raises(ZeroDivisionError):
+        run_instrumented(src, healer, globals_={})
+    assert healer.log[0].result.meter_noise is None

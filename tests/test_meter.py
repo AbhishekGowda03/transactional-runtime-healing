@@ -226,3 +226,30 @@ def test_patching_a_freshly_imported_module_is_residue():
     env = dict(_o.environ, PYTHONPATH=_o.path.join(_o.path.dirname(__file__), "..", "src"))
     out = sp.run([_s.executable, "-c", code], capture_output=True, text=True, env=env)
     assert "module:colorsys.rgb_to_hsv" in out.stdout, out.stdout + out.stderr
+
+def test_the_healer_in_an_instrumented_library_module_is_not_program_state(monkeypatch):
+    """repo_hook puts the healer into every instrumented module (__heal__, __heal_apply__); its log grows with
+    every attempt. That is the tool's state: it must not show up as residue. A real flag still does."""
+    import types
+    lib = types.ModuleType("fakelib_with_healer")
+    healer_log = []
+    lib.__heal__ = healer_log
+    lib.__heal_apply__ = healer_log
+    lib.FLAG = False
+    monkeypatch.setitem(sys.modules, "fakelib_with_healer", lib)
+    before = snap({})
+    healer_log.append("attempt 1")              # the healer logged an attempt
+    lib.FLAG = True                             # the repair changed a library setting
+    assert diff(before, snap({})) == ["module:fakelib_with_healer.FLAG"]
+
+
+def test_loader_and_spec_of_the_programs_module_are_not_program_state():
+    class Loader:                               # the import hook's loader holds the healer
+        def __init__(self):
+            self.healer_log = []
+    loader = Loader()
+    g = {"__loader__": loader, "__spec__": loader, "data": [1]}
+    before = snap(g)
+    loader.healer_log.append("attempt 1")
+    g["data"].append(2)
+    assert diff(before, snap(g)) == ["global:data"]

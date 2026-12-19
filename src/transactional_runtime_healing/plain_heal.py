@@ -50,13 +50,17 @@ class PlainHealer:
     def __init__(self, propose: Callable[[HealContext], Optional[str]],
                  checks: Optional[list] = None, timeout: float = 60.0, max_heals: int = 50,
                  log_path: Optional[str] = None, meter_state: bool = False,
-                 guard=False, safe_paths=(), protected_events=None):
+                 guard=False, safe_paths=(), protected_events=None, meter_control: bool = False):
         self.propose = propose
         self.checks = checks or []
         self.timeout = timeout
         self.max_heals = max_heals
         self.log_path = log_path
         self.meter_state = meter_state
+        # meter_control: take a second snapshot right after the first, before the repair runs. Names that
+        # differ between the two are the meter's own noise (values that fingerprint differently without
+        # being changed); they are logged as `meter_noise` so they can be subtracted from `residue`.
+        self.meter_control = meter_control and meter_state
         P.install_hook()                  # before any state is measured (the wrappers import modules)
         # guard: False | "heal-phase" (True) | "taint". "heal-phase" stops only protected
         # operations of the healing code itself; "taint" also follows values the repair
@@ -98,6 +102,8 @@ class PlainHealer:
 
     def _attempt(self, ctx, code, target):
         before = meter.snapshot(target, ctx.globals_) if self.meter_state else None
+        noise = (meter.diff(before, meter.snapshot(target, ctx.globals_))
+                 if self.meter_control else None)
         env = cl = cg = None
         failure = None
         old_handler = old_timer = None
@@ -143,7 +149,7 @@ class PlainHealer:
             result = LiveResult(failure[0], failure[1], mode="plain",
                                 residue=changed or [], inplace_changes=changed,
                                 external_residue=effects + fs, effects=effects,
-                                fs_effects=fs)
+                                fs_effects=fs, meter_noise=noise)
             self._record(ctx, code, result)
             try:
                 ctx.exception._heal_rejected = True
@@ -164,7 +170,7 @@ class PlainHealer:
                             targets_missing=missing_targets(ctx.statement, ctx.locals_,
                                                             ctx.globals_, env, code),
                             invalid_commit_changes=(changed or []) if msg else [],
-                            external_residue=effects + fs if msg else [])
+                            external_residue=effects + fs if msg else [], meter_noise=noise)
         self._record(ctx, code, result)
         return result
 

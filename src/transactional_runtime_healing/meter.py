@@ -225,7 +225,7 @@ def module_structure(modname: str) -> Dict[str, str]:
     except TypeError:
         return out
     for attr, value in items:
-        if attr in _SKIP_MODULE_ATTRS or isinstance(value, types.ModuleType):
+        if attr in _SKIP_MODULE_ATTRS or _own_name(attr) or isinstance(value, types.ModuleType):
             continue
         if is_std and not (isinstance(value, _CALLABLE_TYPES + (type,)) or
                            isinstance(value, _PLAIN)):
@@ -283,7 +283,9 @@ def _module_snapshot(snap: Dict[str, str]):
         is_std = modname.split(".")[0] in stdlib
         snap[f"@loaded:{modname}"] = "1"
         for attr, value in items:
-            if attr in _SKIP_MODULE_ATTRS or isinstance(value, types.ModuleType):
+            # _own_name: the healer that repo_hook puts into every instrumented module (__heal__,
+            # __heal_apply__) is the tool's state; its fingerprint changes with every logged attempt
+            if attr in _SKIP_MODULE_ATTRS or _own_name(attr) or isinstance(value, types.ModuleType):
                 continue
             if is_std and not (isinstance(value, _CALLABLE_TYPES + (type,)) or
                                isinstance(value, _PLAIN)):
@@ -325,7 +327,9 @@ def _take(frame, globals_, environment, modules, filters) -> Dict[str, str]:
             return
         seen_globals.add(id(g))
         for name, value in list(g.items()):
-            if not _own_name(name):
+            # __loader__ / __spec__ of an instrumented module are the import hook's objects, which hold the
+            # healer (its log grows with every attempt): the tool's state, not the program's
+            if not _own_name(name) and name not in ("__loader__", "__spec__"):
                 snap[f"global:{name}"] = _fingerprint(value)
 
     if globals_ is not None:
