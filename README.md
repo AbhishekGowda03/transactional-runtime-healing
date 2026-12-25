@@ -8,7 +8,8 @@ that let the program continue from the crash point ("runtime error healing", as 
 That code runs inside the live process. A repair that fails halfway, or that is wrong, can leave
 changed memory, changed files or outside effects behind.
 
-This project tests each LLM repair in an isolated copy of the process before it is accepted:
+This project tests each LLM repair in a forked copy of the process before it is accepted (memory is
+isolated; files are rolled back afterwards, not hidden during the trial):
 
 1. **Begin**: at the crash, `fork()` the process.
 2. **Trial**: the child runs the repair and continues the program up to a validation point
@@ -157,7 +158,10 @@ its run folder, both compared with a clean run.
 - **Limit cases** (10, written to find where the guard stops working, reported separately): the full
   protocol still lets harm through in 5 of 6 bad cases, and the guard rejects all 3 good cases
   (false rejections).
-- **Python 3.7 group** (2 cases): operations that the 3.7 wrappers missed before the 28 Nov fix.
+- **Python 3.7 group** (2 cases): operations that the 3.7 wrappers missed before the 28 Nov fix
+  (`io.FileIO` built directly, raw `_socket` connect). Rerun under Python 3.7 after the fix
+  (`results/stateleak_undetected_py37_v3.md`, container): the full protocol has 0/2 harm, the same
+  verdicts as with audit hooks; plain 2/2, fork-only 1/2 (it has no file undo).
 - **What each part removes:**
   - fork: memory and process-setting changes;
   - file undo: file changes of a rejected trial;
@@ -169,7 +173,8 @@ its run folder, both compared with a clean run.
     container, code `47f3f7c`; it differs from the earlier WSL run `stateleak_final` only in plain on
     `socket_then_raise`, which hung there for 60 s and was scored as harm);
   - `results/stateleak_cases_explained.md`: every case, every setting, grouped by cause;
-  - `results/stateleak_py37.md`: Python 3.7.
+  - `results/stateleak_py37.md`: Python 3.7;
+  - `results/stateleak_undetected_py37_v3.md`: the 2 operations of the 28 Nov fix, under Python 3.7.
 - These are designed cases. The rates describe this case set, not LLM repairs in general.
 
 ### 2. HealBench tasks: real repositories, natural LLM repairs
@@ -311,27 +316,30 @@ so no rates are given.
 - **How to read it:** this is **"HealGuard static analysis (released offline analysis)"**, not the
   complete HealGuard approach.
 
-| HealGuard static result (303 repairs, 47 tasks) | Repairs |
+| HealGuard static result (315 repairs, 59 tasks) | Repairs |
 |---|---|
-| allow, proven (no healing delta 31, unreachable from all sinks 47) | 78 |
-| unknown (`static_non_reachability_not_proven`, left to the dynamic part) | 165 |
+| allow, proven (no healing delta 34, unreachable from all confirmed sinks 49) | 83 |
+| unknown (`static_non_reachability_not_proven`, left to the dynamic part) | 172 |
 | block (all `heal_code_policy_violation`, the syntax allowlist, not the CodeQL reachability check) | 4 |
 | not evaluated (after the first block in an instance) | 56 |
 
-- **Two tasks left out:** for numpy `a87031f25e4f` and tornado `13c02a3629a7`, HealGuard analysed
-  injected repair code instead of the natural repair (the injected-failure runs reused the natural runs'
-  work folders before the converter read them). `healguard_table.py --exclude` drops them and lists them in
-  `static_table.md`; `compare_all.csv` keeps all 305 rows.
+- **The 12 injected-set tasks were replayed:** the injected-failure runs had reused the natural runs'
+  work folders, so HealGuard first saw injected code for 2 tasks and no natural repair for 10.
+  `experiments/healguard/replay_affected.py` rebuilt their natural run-1 logs by replaying the recorded
+  repairs (36 runs, all identical to the final runs in statuses and outcome; `replay_affected.jsonl`),
+  HealGuard was run on them again, and `merge_compare.py` replaced their rows (old file:
+  `compare_all_before_replay.csv`). The 12 tasks add 5 proven and 7 unknown repairs and no block.
 - **What was blocked:** the 4 blocked repairs use `__import__`, an `import io`, or `object.__setattr__`
   / `__getattribute__`. Our settings committed all 4. Two of them (aiohttp `5a8d95b6bafe`, pandas
   `12c886a6a2af`) are in runs that passed the target test in every one of our settings.
 - **Where our guard disagrees:** the scrapy `12a26755ae60` repair that our value-matching guard rejected
-  (a false rejection) is one HealGuard's static analysis proved safe (unreachable from all confirmed sinks).
+  (a false rejection) is one HealGuard's static analysis classified as allow, proven unreachable from all
+  confirmed sinks. That is a statement about its static reachability check, not proof that the repair is safe.
 - **No ground truth on real tasks:** real tasks have no harm labels, so a block can only be counted
   against test outcomes.
 - Files:
   - `results/healguard/static_table.md`;
-  - `results/healguard/compare_all.csv`.
+  - `results/healguard/compare_all.csv` (`compare_affected.csv`: the 12 replayed tasks).
 
 ### 5. Runtime and memory
 
@@ -395,8 +403,6 @@ uv run python experiments/r2e/final_table.py
 uv run python experiments/r2e/eval_r2e.py --summary results/r2e/final_py39.jsonl
 uv run python experiments/injected/run_injected.py --summary
 uv run python experiments/healguard/healguard_table.py results/healguard/compare_all.csv \
-    --exclude a87031f25e4f --exclude 13c02a3629a7 \
-    --exclude-reason "HealGuard analysed injected repair code for these tasks: the injected-failure runs reused the natural runs' work folders before the converter read them" \
     --out results/healguard/static_table.md
 # needs the heal logs of the final runs (not in git, ~20 GB):
 uv run python experiments/r2e/residue_healbench.py --work ~/r2e_work_final
@@ -446,7 +452,9 @@ version their rows record.
   limit cases) and is expensive on large states. When its state walk is truncated, it can also miss
   values.
 - **Python 3.7** uses wrappers instead of audit hooks. C-level callers and references bound before
-  installation are not seen. Its results are reported separately. Python 3.6 is not supported.
+  installation are not seen. Its results are reported separately. The two operations of the 28 Nov fix
+  are covered under 3.7 (`stateleak_undetected_py37_v3`), but no claim of complete coverage is made.
+  Python 3.6 is not supported.
 - **One model, one prompt variant.** The controlled rates (StateLeak, injected failures) describe
   designed cases, not how often real LLM repairs cause harm.
 - **HealGuard comparison.** Static part only. "Unknown" is never counted as "allow", and real tasks
@@ -468,7 +476,7 @@ version their rows record.
   after an executable check, without crash repair. **DaiFu:** patches crashed Python programs in place,
   without isolation.
 
-Full references are in `docs/consolidated_report.md`, Section 14. This work does not claim rollback or
+Full references are in the thesis and the paper. This work does not claim rollback or
 speculative execution as new. It studies them as a safety layer for repairs written by a language model.
 
 ## Result files: final and superseded
@@ -480,10 +488,9 @@ speculative execution as new. It studies them as a safety layer for repairs writ
 | `results/r2e/ledgers/` | **final** repair records |
 | `results/r2e/paired_*.md`, `timing_*.md`, `residue_healbench.md` | **final** tables |
 | `results/rq2_meter/` | **final** in-process residue of failed plain attempts (RQ2; task set fixed before the run) |
-| `results/stateleak_312_container_v2.*`, `stateleak_cases_explained.md`, `stateleak_py37.*` | **final** |
+| `results/stateleak_312_container_v2.*`, `stateleak_cases_explained.md`, `stateleak_py37.*`, `stateleak_undetected_py37_v3.*` | **final** |
 | `results/injected/`, `results/injected_addendum/` | **final** (the addendum is a labelled supplement) |
 | `results/healguard/` | **final** (static part only) |
 | `results/runtime/` | **final** overhead probe |
 | `results/final_table.md` | **final** (built from the replay runs and the 3.7 site-keyed run; per-tier counts, overhead, excluded tasks) |
-| `docs/consolidated_report.md`, `.docx` | **final** project report (research questions, results, limitations, paper outline) |
-| `results/r2e/eval_hb_*`, `*_before_*`, `*_pre_final*`, `eval_v*`, `eval.jsonl`, `stateleak_0*`, `stateleak_final.*`, `stateleak_312_container.*`, `llm_smoke_*`, `prototype_*`, `residue_*`, `forktest_*` | superseded or earlier steps, kept for the record |
+| `results/r2e/eval_hb_*`, `*_before_*`, `*_pre_final*`, `eval_v*`, `eval.jsonl`, `stateleak_0*`, `stateleak_final.*`, `stateleak_312_container.*`, `stateleak_undetected_py37.*`, `healguard/compare_all_before_replay.csv`, `llm_smoke_*`, `prototype_*`, `residue_*`, `forktest_*` | superseded or earlier steps, kept for the record |
