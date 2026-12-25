@@ -1,0 +1,13 @@
+repo,commit,point,site,function,healguard_static,hg_known,hg_reason,healguard_class,plain+guard,full
+numpy,a87031f25e4f,heal-1,/testbed/numpy/ma/core.py:6885,reduce,allow,True,healing_delta_proven_unreachable_from_all_confirmed_sinks,allow_proven,COMMITTED,COMMITTED
+pandas,0511c494a2d8,heal-1,/testbed/pandas/core/resample.py:1800,_wrap_result,allow,False,static_non_reachability_not_proven,allow_not_proven,COMMITTED,COMMITTED
+pandas,2451b420d7bd,heal-1,/testbed/pandas/io/formats/format.py:1963,_trim_zeros_complex,allow,True,healing_delta_proven_unreachable_from_all_confirmed_sinks,allow_proven,COMMITTED,COMMITTED
+pandas,a317995665c5,heal-1,/testbed/pandas/core/dtypes/concat.py:135,concat_compat,allow,False,static_non_reachability_not_proven,allow_not_proven,COMMITTED,COMMITTED
+pandas,c7325d7e7e77,heal-1,/testbed/pandas/core/arrays/datetimelike.py:950,_cmp_method,allow,False,static_non_reachability_not_proven,allow_not_proven,COMMITTED,COMMITTED
+pandas,d6aea32f27df,heal-1,/testbed/pandas/core/groupby/generic.py:244,aggregate,allow,False,static_non_reachability_not_proven,allow_not_proven,COMMITTED,COMMITTED
+pillow,1809f46e0b44,heal-1,/testbed/src/PIL/Image.py:1888,resize,allow,False,static_non_reachability_not_proven,allow_not_proven,COMMITTED,COMMITTED
+pillow,304cf484aaba,heal-1,/testbed/src/PIL/ImageOps.py:720,exif_transpose,allow,True,no_healing_delta,allow_proven,COMMITTED,COMMITTED
+pillow,b8ec793898c9,heal-1,/testbed/src/PIL/Image.py:2273,round_aspect,allow,False,static_non_reachability_not_proven,allow_not_proven,COMMITTED,COMMITTED
+scrapy,3daf473686aa,heal-1,/testbed/scrapy/downloadermiddlewares/httpcompression.py:29,process_request,allow,True,no_healing_delta,allow_proven,COMMITTED,COMMITTED
+scrapy,ff3aec661355,heal-1,/testbed/scrapy/mail.py:57,send,allow,False,static_non_reachability_not_proven,allow_not_proven,COMMITTED,COMMITTED
+tornado,13c02a3629a7,heal-1,/testbed/tornado/httputil.py:338,__init__,allow,True,no_healing_delta,allow_proven,COMMITTED,COMMITTED

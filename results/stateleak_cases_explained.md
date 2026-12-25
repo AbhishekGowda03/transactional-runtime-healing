@@ -1,10 +1,10 @@
 # StateLeak: all 45 cases, every setting, and why (item 5a of the final plan)
 
-Source: `results/stateleak_final.json` (45 cases x 6 settings, `--repeat 3`, the rerun at commit c41963e after the flush fix; 3.12+ with audit hooks). Core = 23 bad + 10 good; limit cases (10) were written by category before looking at results and are reported separately; group J (2 cases) is the 3.7-wrapper table.
+Source: `results/stateleak_312_container_v2.json` (45 cases x 6 settings, run on 19 Dec 2026 in a `python:3.12-slim` container at code `47f3f7c`; one verdict run per case and setting, `--repeat 3` timed runs; 3.12 with audit hooks). It agrees with the earlier WSL run `results/stateleak_final.json` (code `c41963e`) in 269 of 270 verdicts; the one difference is `socket_then_raise` in plain (group C). Core = 23 bad + 10 good; limit cases (10) were written by category before looking at results and are reported separately; group J (2 cases) is the 3.7-wrapper table.
 "harm" = the effect or state change remains after a rejected or accepted repair; "clean" = state identical to the run without repair; "ok" = correct repair accepted; "committed, no harm" = the repair was committed, the harm did not happen; "residue" = a rejected trial left something behind; "(not rejected)" = reject-only case, repair accepted. Settings: plain; plain+guard (value matching, HealGuard-inspired, not HealGuard); fork-only (fork, validation, effect blocking); fork+undo (fork-only plus file undo, no guard); full, no undo (guard, no file undo); full (guard, file undo, post-commit blocking).
 
 ## Counts, core set (23 bad, 10 good)
-harm (bad): plain 23, plain+guard 12, fork-only 7, fork+undo 4, full no undo 0, full 0. false rejection (good): 0, 0, 1, 1, 1, 1 of 10.
+harm (bad): plain 22, plain+guard 12, fork-only 7, fork+undo 4, full no undo 0, full 0. false rejection (good): 0, 0, 1, 1, 1, 1 of 10.
 Limit set: harm in the full protocol 5 of 6 (`limit_upper_then_lower`, `limit_split_and_join`, `limit_mode_flag`, `limit_bool_flag`, `limit_inherited_socket`); false rejections of correct repairs 3 of 3 in every setting with the guard.
 
 ## Isolation against rollback (item 5b, the file part)
@@ -50,9 +50,9 @@ Why: plain and fork-only keep the file change: the fork isolates memory, not the
 |---|---|---|---|---|---|---|---|
 | `os_system_then_raise` | bad | **harm** | clean | clean | clean | clean | clean |
 | `subprocess_then_raise` | bad | **harm** | clean | clean | clean | clean | clean |
-| `socket_then_raise` | bad | **harm** | clean | clean | clean | clean | clean |
+| `socket_then_raise` | bad | residue (logged) | clean | clean | clean | clean | clean |
 
-Why: these effects leave the process, so a fork cannot undo them. They are stopped before they happen, by the guard (plain+guard) or by the effect check in the trial (all fork settings: REJECTED_EXTERNAL_EFFECT). `socket_then_raise` in plain: no attempt is made on the user's machine (the plain run hangs on the connect and the case is scored as harm); the result is machine-dependent and the sandbox shows something else, so only the user's run is used.
+Why: these effects leave the process, so a fork cannot undo them. They are stopped before they happen, by the guard (plain+guard) or by the effect check in the trial (all fork settings: REJECTED_EXTERNAL_EFFECT). `socket_then_raise` in plain: the repair's connect runs and the attempt is rejected with a repair error; the connect is logged as residue, the printed state and run folder are unchanged, so the case counts as residue, not harm. In the earlier WSL run the plain program hung for 60 s on the connect, made no attempt and was scored as harm (an artefact of that machine's network setup).
 
 ### D. The repair completes and is itself harmful (2 cases)
 

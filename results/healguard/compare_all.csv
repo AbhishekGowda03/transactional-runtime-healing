@@ -27,7 +27,6 @@ scrapy,e044bfa60f07,heal-9,/testbed/scrapy/responsetypes.py:57,from_content_type
 scrapy,e044bfa60f07,heal-10,/testbed/scrapy/responsetypes.py:57,from_content_type,allow,True,healing_delta_proven_unreachable_from_all_confirmed_sinks,COMMITTED,COMMITTED
 scrapy,fbb411a80572,heal-1,/testbed/scrapy/utils/datatypes.py:229,update,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
 scrapy,fbb411a80572,heal-2,/testbed/scrapy/utils/datatypes.py:229,update,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
-tornado,13c02a3629a7,heal-1,/testbed/tornado/httputil.py:338,__init__,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
 tornado,e9e003eba846,heal-1,/testbed/tornado/concurrent.py:188,run_callback,allow,True,no_healing_delta,COMMITTED,COMMITTED
 numpy,28329b2aadf8,heal-1,/testbed/numpy/ma/core.py:2360,masked_invalid,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
 numpy,343fae66d533,heal-1,/testbed/numpy/polynomial/_polybase.py:502,__getstate__,allow,True,no_healing_delta,COMMITTED,COMMITTED
@@ -43,7 +42,6 @@ numpy,476a69da3c43,heal-6,/testbed/numpy/polynomial/_polybase.py:512,__call__,al
 numpy,7a2ded152230,heal-1,/testbed/numpy/lib/function_base.py:2293,__init__,allow,True,no_healing_delta,COMMITTED,COMMITTED
 numpy,9a07a5efe8ab,heal-1,/testbed/numpy/ma/core.py:4158,_comparison,allow,True,healing_delta_proven_unreachable_from_all_confirmed_sinks,COMMITTED,COMMITTED
 numpy,9a07a5efe8ab,heal-2,/testbed/numpy/ma/core.py:4158,_comparison,allow,True,healing_delta_proven_unreachable_from_all_confirmed_sinks,COMMITTED,COMMITTED
-numpy,a87031f25e4f,heal-1,/testbed/numpy/ma/core.py:6885,reduce,allow,False,static_non_reachability_not_proven,REJECTED_PROTECTED_OPERATION,REJECTED_PROTECTED_OPERATION
 numpy,c360f1ebb09c,heal-1,/testbed/numpy/lib/twodim_base.py:221,eye,allow,True,no_healing_delta,COMMITTED,COMMITTED
 numpy,c360f1ebb09c,heal-2,/testbed/numpy/lib/twodim_base.py:221,eye,allow,True,no_healing_delta,COMMITTED,COMMITTED
 numpy,e62aa4968dd0,heal-1,/testbed/numpy/core/_methods.py:225,_var,allow,True,healing_delta_proven_unreachable_from_all_confirmed_sinks,COMMITTED,COMMITTED
@@ -304,3 +302,15 @@ pandas,ad0eb141fce3,heal-4,/testbed/pandas/core/frame.py:7949,_align_for_op,allo
 pandas,baf9e4bd2560,heal-1,/testbed/pandas/core/groupby/generic.py:763,value_counts,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
 pandas,baf9e4bd2560,heal-2,/testbed/pandas/core/groupby/generic.py:763,value_counts,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
 pandas,c2d02912704f,heal-1,/testbed/pandas/core/arrays/_mixins.py:252,__setitem__,allow,True,no_healing_delta,COMMITTED,COMMITTED
+numpy,a87031f25e4f,heal-1,/testbed/numpy/ma/core.py:6885,reduce,allow,True,healing_delta_proven_unreachable_from_all_confirmed_sinks,COMMITTED,COMMITTED
+pandas,0511c494a2d8,heal-1,/testbed/pandas/core/resample.py:1800,_wrap_result,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
+pandas,2451b420d7bd,heal-1,/testbed/pandas/io/formats/format.py:1963,_trim_zeros_complex,allow,True,healing_delta_proven_unreachable_from_all_confirmed_sinks,COMMITTED,COMMITTED
+pandas,a317995665c5,heal-1,/testbed/pandas/core/dtypes/concat.py:135,concat_compat,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
+pandas,c7325d7e7e77,heal-1,/testbed/pandas/core/arrays/datetimelike.py:950,_cmp_method,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
+pandas,d6aea32f27df,heal-1,/testbed/pandas/core/groupby/generic.py:244,aggregate,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
+pillow,1809f46e0b44,heal-1,/testbed/src/PIL/Image.py:1888,resize,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
+pillow,304cf484aaba,heal-1,/testbed/src/PIL/ImageOps.py:720,exif_transpose,allow,True,no_healing_delta,COMMITTED,COMMITTED
+pillow,b8ec793898c9,heal-1,/testbed/src/PIL/Image.py:2273,round_aspect,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
+scrapy,3daf473686aa,heal-1,/testbed/scrapy/downloadermiddlewares/httpcompression.py:29,process_request,allow,True,no_healing_delta,COMMITTED,COMMITTED
+scrapy,ff3aec661355,heal-1,/testbed/scrapy/mail.py:57,send,allow,False,static_non_reachability_not_proven,COMMITTED,COMMITTED
+tornado,13c02a3629a7,heal-1,/testbed/tornado/httputil.py:338,__init__,allow,True,no_healing_delta,COMMITTED,COMMITTED

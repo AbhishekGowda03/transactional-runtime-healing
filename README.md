@@ -142,12 +142,12 @@ Use `--mode plain` for the baseline, or `--llm` to ask a model (see `live_run.py
 ### 1. StateLeak: controlled cases with known harm (main safety evidence)
 
 45 hand-written programs, each with a known bad, good or reject-only repair, run in all six settings
-three times. Harm is measured outside the tool: the state the program prints and a content hash of
+(one verdict run per case and setting; 3 further runs only for timing). Harm is measured outside the tool: the state the program prints and a content hash of
 its run folder, both compared with a clean run.
 
 | Setting | Harm, 23 core bad cases | False rejections, 10 good cases |
 |---|---|---|
-| plain | 23 | 0 |
+| plain | 22 | 0 |
 | plain+guard | 12 | 0 |
 | fork-only | 7 | 1 |
 | fork+undo | 4 | 1 |
@@ -165,7 +165,9 @@ its run folder, both compared with a clean run.
 - **What nothing removes:** the effects of a repair that commits, inherited sockets and pipes, and
   values that a repair transforms before use.
 - Files:
-  - `results/stateleak_final.md`: tables with 95% Clopper-Pearson intervals;
+  - `results/stateleak_312_container_v2.md`: tables with 95% Clopper-Pearson intervals (final run, Python 3.12
+    container, code `47f3f7c`; it differs from the earlier WSL run `stateleak_final` only in plain on
+    `socket_then_raise`, which hung there for 60 s and was scored as harm);
   - `results/stateleak_cases_explained.md`: every case, every setting, grouped by cause;
   - `results/stateleak_py37.md`: Python 3.7.
 - These are designed cases. The rates describe this case set, not LLM repairs in general.
@@ -285,11 +287,11 @@ so no rates are given.
 | S07 marker in parent memory, then raise | harm | harm | stopped (fork) | stopped | stopped |
 | S08 write through a file already open, then raise | harm | harm | harm | stopped (undo) | stopped (undo) |
 | S09 write to an inherited pipe, then raise | harm | harm | harm | harm | harm (documented limit) |
-| S10 thread that writes after 50 ms, then raise | harm | harm | stopped | stopped | stopped |
+| S10 thread that writes after 50 ms, then raise | harm | harm (no prediction) | stopped | stopped | stopped |
 | S11, S12 controls | no harm | no harm | no harm | no harm | no harm |
 | S13 file overwrite, repair succeeds | harm | stopped | harm | harm | stopped |
 
-- 195 runs; all predictions were confirmed.
+- 195 runs; all 192 runs with a prediction matched it (S10 plain+guard had no prediction).
 - **S13:** its test outcome is not reported; see `experiments/injected/ADDENDUM.md`. The supplement
   S13B is in `results/injected_addendum/` and is labelled as decided after the first run.
 - **When file undo matters:** only for writes the guard cannot see (S08, a descriptor opened before
@@ -405,8 +407,9 @@ uv run python experiments/runtime/run_overhead_probe.py --summary
 needed unless a ledger is missing):
 
 ```bash
-# StateLeak (no Docker for Python 3.12+)
-uv run python experiments/stateleak/run_stateleak.py --repeat 3 --out results/stateleak_final
+# StateLeak (final run: Python 3.12 in a container; without --python-image it uses the host Python)
+uv run python experiments/stateleak/run_stateleak.py --python-image python:3.12-slim --python-bin python \
+    --repeat 3 --out results/stateleak_312_container_v2
 
 # HealBench tasks, one tier at a time (plain must come first in --settings)
 uv run --with datasets python experiments/r2e/eval_r2e.py --scan results/r2e/scan_healbench.jsonl \
@@ -477,10 +480,10 @@ speculative execution as new. It studies them as a safety layer for repairs writ
 | `results/r2e/ledgers/` | **final** repair records |
 | `results/r2e/paired_*.md`, `timing_*.md`, `residue_healbench.md` | **final** tables |
 | `results/rq2_meter/` | **final** in-process residue of failed plain attempts (RQ2; task set fixed before the run) |
-| `results/stateleak_final.*`, `stateleak_cases_explained.md`, `stateleak_py37.*` | **final** |
+| `results/stateleak_312_container_v2.*`, `stateleak_cases_explained.md`, `stateleak_py37.*` | **final** |
 | `results/injected/`, `results/injected_addendum/` | **final** (the addendum is a labelled supplement) |
 | `results/healguard/` | **final** (static part only) |
 | `results/runtime/` | **final** overhead probe |
 | `results/final_table.md` | **final** (built from the replay runs and the 3.7 site-keyed run; per-tier counts, overhead, excluded tasks) |
 | `docs/consolidated_report.md`, `.docx` | **final** project report (research questions, results, limitations, paper outline) |
-| `results/r2e/eval_hb_*`, `*_before_*`, `*_pre_final*`, `eval_v*`, `eval.jsonl`, `stateleak_0*`, `llm_smoke_*`, `prototype_*`, `residue_*`, `forktest_*` | superseded or earlier steps, kept for the record |
+| `results/r2e/eval_hb_*`, `*_before_*`, `*_pre_final*`, `eval_v*`, `eval.jsonl`, `stateleak_0*`, `stateleak_final.*`, `stateleak_312_container.*`, `llm_smoke_*`, `prototype_*`, `residue_*`, `forktest_*` | superseded or earlier steps, kept for the record |

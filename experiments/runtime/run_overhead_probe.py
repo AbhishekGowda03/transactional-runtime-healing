@@ -84,6 +84,8 @@ def main():
         return summary()
     import run_r2e as R
     a.workdir = os.path.abspath(os.path.expanduser(a.workdir))
+    if os.path.basename(a.workdir.rstrip("/")) == "r2e_work_final":   # would overwrite run 1 of the final runs
+        raise SystemExit("use a separate work folder, not the final runs' folder")
     commits = a.commits.split(",") if a.commits else slowest(a.file, a.top)
     scan = {}
     for x in open(a.scan):

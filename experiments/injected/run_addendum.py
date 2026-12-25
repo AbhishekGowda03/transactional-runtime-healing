@@ -6,7 +6,10 @@ to be finalized while the original exception is pending; with numpy's `-W error`
 Nothing in scenarios.py or SCENARIOS.md changes; the results go to results/injected_addendum/.
 
   uv run --with datasets python experiments/injected/run_addendum.py --scan results/r2e/scan_healbench.jsonl \
-      --workdir ~/r2e_work_final --runs 3
+      --workdir ~/r2e_work_injected --runs 3
+
+The recorded run used --workdir ~/r2e_work_final, which overwrote run 1 of the natural runs of the injected tasks;
+run_injected.py now refuses that folder.
 """
 import os
 import sys

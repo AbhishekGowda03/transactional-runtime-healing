@@ -178,6 +178,10 @@ def main(argv=None):
     if cv["dirty_src"] and not a.allow_dirty:
         raise SystemExit("src/ has uncommitted changes; commit first or pass --allow-dirty")
     a.workdir = os.path.abspath(os.path.expanduser(a.workdir))
+    # the runs write to <workdir>/<commit12>_<setting>/, the folder names of run 1 of the natural runs:
+    # sharing their work folder overwrites those logs (this is what hit the HealGuard comparison)
+    if os.path.basename(a.workdir.rstrip("/")) == "r2e_work_final":
+        raise SystemExit("use a separate work folder (e.g. ~/r2e_work_injected), not the final runs' folder")
     os.makedirs(RESULTS, exist_ok=True)
     done = already_done(out_path)
     scan = {}
