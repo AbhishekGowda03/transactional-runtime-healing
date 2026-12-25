@@ -170,7 +170,7 @@ its run folder, both compared with a clean run.
   values that a repair transforms before use.
 - Files:
   - `results/stateleak_312_container_v2.md`: tables with 95% Clopper-Pearson intervals (final run, Python 3.12
-    container, code `47f3f7c`; it differs from the earlier WSL run `stateleak_final` only in plain on
+    container, code `959c333`; it differs from the earlier WSL run `stateleak_final` only in plain on
     `socket_then_raise`, which hung there for 60 s and was scored as harm);
   - `results/stateleak_cases_explained.md`: every case, every setting, grouped by cause;
   - `results/stateleak_py37.md`: Python 3.7;
@@ -261,7 +261,7 @@ A task must also pass with its gold patch. Tasks are kept apart by Python versio
   for the meter's own noise.
   - Task set: every final run with a failed plain attempt, committed before the run in
     `experiments/residue/rq2_tasks.json`.
-  - Code: `47f3f7c`.
+  - Code: `959c333`.
 - **Result** (qutebrowser `5fe0d538f444` left out because of replay misses):
   - In **5 of 13 tasks**, a failed attempt left in-process residue.
   - In **3 of 13**, that residue was program data:
@@ -387,6 +387,12 @@ is not included. All settings replay the same attempts, so the differences are p
 | `5ce6742` | code of the 3.9+ error rerun (19 tasks without a repair request) |
 | `ded6837` | code of the SWE 3.9+ and 3.8 final runs |
 | `5cdb49f` | code of the R2E 3.7 run (before the ledger existed) |
+| `959c333` | code of the RQ2 meter run and the final StateLeak run |
+| `v1.2-results-frozen` | the frozen experimental setup and results used in the paper |
+
+Four commit messages were edited after they were pushed; the code in them is unchanged (identical file
+trees). Some result rows still record the old hashes: `47f3f7c` is now `959c333`, `3d1e2d6` is now
+`ec008e3`, `1c39d5e` is now `b41b851` and `e52bbcd` is now `44aa897`.
 
 ## Reproducing the tables
 

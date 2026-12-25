@@ -1,6 +1,6 @@
 # RQ2 on HealBench: what the failed plain attempts left behind (classification)
 
-Source: `results/rq2_meter/rows.jsonl` and `runs/` (run of 19 Dec 2026, code `47f3f7c`, src clean). The task set
+Source: `results/rq2_meter/rows.jsonl` and `runs/` (run of 19 Dec 2026, code `959c333`, src clean). The task set
 was fixed and committed before the run (`experiments/residue/rq2_tasks.json`): every final run whose plain
 row had a failed attempt (27 runs, 14 tasks). The repairs were replayed from `results/r2e/ledgers`.
 
